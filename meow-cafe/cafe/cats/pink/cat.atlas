@@ -1,0 +1,230 @@
+
+cat.png
+size: 415,1263
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+aixin_6
+  rotate: false
+  xy: 0, 889
+  size: 409, 374
+  orig: 426, 390
+  offset: 8, 12
+  index: -1
+ax
+  rotate: false
+  xy: 246, 104
+  size: 86, 76
+  orig: 92, 92
+  offset: 4, 7
+  index: -1
+shuijiao
+  rotate: false
+  xy: 249, 555
+  size: 41, 44
+  orig: 41, 44
+  offset: 0, 0
+  index: -1
+粉猫_2_上眼皮_1
+  rotate: true
+  xy: 340, 254
+  size: 91, 46
+  orig: 91, 46
+  offset: 0, 0
+  index: -1
+粉猫_2_上眼皮_2
+  rotate: false
+  xy: 0, 108
+  size: 86, 51
+  orig: 86, 51
+  offset: 0, 0
+  index: -1
+粉猫_2_上眼皮_3
+  rotate: false
+  xy: 246, 235
+  size: 90, 49
+  orig: 90, 49
+  offset: 0, 0
+  index: -1
+粉猫_2_上眼皮_4
+  rotate: false
+  xy: 246, 182
+  size: 88, 51
+  orig: 88, 51
+  offset: 0, 0
+  index: -1
+粉猫_2_下眼皮_1
+  rotate: true
+  xy: 388, 414
+  size: 66, 25
+  orig: 66, 25
+  offset: 0, 0
+  index: -1
+粉猫_2_下眼皮_2
+  rotate: true
+  xy: 388, 345
+  size: 67, 23
+  orig: 67, 23
+  offset: 0, 0
+  index: -1
+粉猫_2_嘴巴_1
+  rotate: false
+  xy: 246, 286
+  size: 92, 59
+  orig: 92, 60
+  offset: 0, 1
+  index: -1
+粉猫_2_嘴巴_2
+  rotate: false
+  xy: 0, 72
+  size: 83, 34
+  orig: 83, 34
+  offset: 0, 0
+  index: -1
+粉猫_2_嘴巴_3
+  rotate: false
+  xy: 88, 112
+  size: 86, 47
+  orig: 86, 47
+  offset: 0, 0
+  index: -1
+粉猫_2_尾巴_1
+  rotate: false
+  xy: 249, 482
+  size: 147, 49
+  orig: 147, 49
+  offset: 0, 0
+  index: -1
+粉猫_2_尾巴_2
+  rotate: true
+  xy: 292, 536
+  size: 69, 114
+  orig: 69, 114
+  offset: 0, 0
+  index: -1
+粉猫_2_尾巴_2光
+  rotate: false
+  xy: 292, 607
+  size: 118, 164
+  orig: 118, 164
+  offset: 0, 0
+  index: -1
+粉猫_2_手_1
+  rotate: false
+  xy: 297, 9
+  size: 69, 37
+  orig: 69, 37
+  offset: 0, 0
+  index: -1
+粉猫_2_手_2
+  rotate: false
+  xy: 176, 122
+  size: 68, 37
+  orig: 68, 37
+  offset: 0, 0
+  index: -1
+粉猫_2_手_3
+  rotate: true
+  xy: 0, 0
+  size: 70, 74
+  orig: 70, 74
+  offset: 0, 0
+  index: -1
+粉猫_2_手_4
+  rotate: true
+  xy: 222, 31
+  size: 71, 73
+  orig: 71, 73
+  offset: 0, 0
+  index: -1
+粉猫_2_眉毛_1
+  rotate: true
+  xy: 388, 307
+  size: 36, 21
+  orig: 36, 21
+  offset: 0, 0
+  index: -1
+粉猫_2_眉毛_2
+  rotate: false
+  xy: 249, 533
+  size: 38, 20
+  orig: 38, 20
+  offset: 0, 0
+  index: -1
+粉猫_2_眼白_1
+  rotate: false
+  xy: 338, 192
+  size: 77, 60
+  orig: 77, 60
+  offset: 0, 0
+  index: -1
+粉猫_2_眼白_2
+  rotate: false
+  xy: 336, 125
+  size: 78, 65
+  orig: 78, 65
+  offset: 0, 0
+  index: -1
+粉猫_2_瞳孔_1
+  rotate: false
+  xy: 176, 76
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1
+粉猫_2_瞳孔_2
+  rotate: false
+  xy: 174, 30
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1
+粉猫_2_耳朵_1
+  rotate: false
+  xy: 88, 28
+  size: 84, 82
+  orig: 84, 82
+  offset: 0, 0
+  index: -1
+粉猫_2_耳朵_1光
+  rotate: false
+  xy: 249, 347
+  size: 137, 133
+  orig: 137, 133
+  offset: 0, 0
+  index: -1
+粉猫_2_耳朵_2
+  rotate: true
+  xy: 334, 48
+  size: 75, 80
+  orig: 75, 80
+  offset: 0, 0
+  index: -1
+粉猫_2_耳朵_2光
+  rotate: true
+  xy: 292, 773
+  size: 114, 123
+  orig: 114, 123
+  offset: 0, 0
+  index: -1
+粉猫_2_身体坐_1
+  rotate: false
+  xy: 0, 399
+  size: 247, 200
+  orig: 251, 203
+  offset: 2, 1
+  index: -1
+粉猫_2_身体飞_1
+  rotate: false
+  xy: 0, 161
+  size: 244, 236
+  orig: 244, 236
+  offset: 0, 0
+  index: -1
+粉猫_2_身体飞_1光
+  rotate: false
+  xy: 0, 601
+  size: 290, 286
+  orig: 290, 286
+  offset: 0, 0
+  index: -1

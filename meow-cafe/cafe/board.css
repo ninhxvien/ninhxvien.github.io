@@ -1,0 +1,269 @@
+body.meow-cafe {
+  --paper-width:min(100vw,66.6667dvh,740px);
+  --wall-shadow:drop-shadow(calc(var(--paper-width) * .016) calc(var(--paper-width) * -.005) calc(var(--paper-width) * .0045) #503f326b);
+  background:#544a38;
+}
+.meow-cafe main {
+  position:relative; width:var(--paper-width); height:calc(var(--paper-width) * 1.5);
+  margin:0 auto;
+  background:url('./art/cafe-sill.webp') center top / 100% 20.833333% no-repeat,
+    #fff2d3 url('./art/cafe.webp') center / 100% 100% no-repeat;
+}
+.meow-cafe #stage-name,.meow-cafe #difficulty,.meow-cafe .claw {visibility:hidden}
+.meow-cafe .tray-window {
+  --sill-cat:calc(var(--paper-width) * .094);--sill-rise:calc(var(--paper-width) * .020);
+  top:auto;bottom:82.1%;left:3.8%;right:3.8%;height:calc(var(--sill-cat) + var(--sill-rise));
+  overflow:visible;pointer-events:none;z-index:3;
+}
+.meow-cafe #quota {
+  position:relative;inset:auto;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));
+  grid-template-rows:100%;align-items:end;justify-items:center;width:100%;height:100%;
+  padding:0;margin:0;min-height:0;gap:0;overflow:visible;background:none;
+}
+.meow-cafe #quota > * {position:relative;grid-row:1;width:var(--sill-cat);aspect-ratio:1}
+.meow-cafe #quota cafe-cat {overflow:visible;transform-origin:center bottom;background:center bottom / contain no-repeat}
+.meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {
+  filter:brightness(1.035)
+    drop-shadow(calc(var(--paper-width) * -.0015) calc(var(--paper-width) * -.002) .45px #fff0d5d9)
+    drop-shadow(calc(var(--paper-width) * .0015) calc(var(--paper-width) * .0023) .65px #4f362a94);
+}
+/* Idle sheets already contain the fine edge light. The wall shadow stays on the group. */
+@media (pointer:coarse) {
+  .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {filter:brightness(1.035)}
+}
+.meow-cafe :is(#board,#quota,.flower) cafe-cat::part(baked-idle) {filter:none}
+.meow-cafe #quota .sill-hopping {z-index:2!important}
+.meow-cafe #quota cafe-cat[data-ready] {background-image:none!important}
+.meow-cafe #progress {
+  top:6.38%;left:50%;width:13.8%;height:2.9%;display:grid;place-items:center;
+  border-radius:999px;background:#707532;color:#fff8da;font:600 calc(17 * var(--u))/1 Georgia,serif;
+}
+.meow-cafe #coin-count {
+  right:3.6%;top:3.05%;width:7.5%;height:2.8%;display:grid;place-items:center;
+  background:#f9dfad;font:700 calc(16 * var(--u))/1 Georgia,serif;color:#5b3214;border-radius:50%;
+}
+.meow-cafe #go-home {left:2.4%;top:1.4%;height:5.3%;width:9%}
+.meow-cafe #board {left:3.42%;right:2.83%;top:21.289%;height:60.873%;align-items:stretch;justify-content:center}
+.meow-cafe #board .column {
+  height:100%;width:100%;background-size:100% 100%;background-repeat:no-repeat;box-sizing:border-box;
+}
+.meow-cafe #board .pot.art {height:12%;width:90%;position:relative}
+.meow-cafe #board .pot img,.meow-cafe #board .rope-cord,.meow-cafe #board .empty-knot {opacity:0}
+.meow-cafe #board .shelf {height:2.25%;width:100%}
+.meow-cafe #board .rope {
+  height:82%;min-height:0!important;box-sizing:border-box;width:100%;
+  padding:calc(var(--flower-step) * .14) 0 0;display:flex;flex-direction:column;align-items:center;
+}
+.meow-cafe #board .flower {width:var(--toy-size);height:var(--flower-step);position:relative;display:grid;place-items:center}
+.meow-cafe #board .flower::before {display:none}
+.meow-cafe .flower img,.meow-cafe .flower cafe-cat {grid-area:1/1;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.meow-cafe .flower:has(cafe-cat[data-ready]) img {opacity:0}
+.meow-cafe cafe-cat {display:block;pointer-events:none}
+.meow-cafe > .flower {display:grid;place-items:center}
+.meow-cafe #board .flower,.meow-cafe > .flower {grid-template:minmax(0,1fr) / minmax(0,1fr)}
+.meow-cafe #board .flower > img,.meow-cafe > .flower > img {
+  height:auto;aspect-ratio:1;object-position:center bottom;
+}
+/* Cast the combined silhouette behind the entire row. Cats, braids and wicker
+   then occlude the projection wherever they overlap. */
+.meow-cafe #board,.meow-cafe #quota,.meow-cafe > .flower {
+  filter:var(--wall-shadow);
+}
+.meow-cafe .flower img {filter:none}
+.meow-cafe #board .flower.selected cafe-cat {filter:drop-shadow(0 0 3px #ffb91d) brightness(1.08)}
+.meow-cafe #board .column.target .rope {outline:2px dashed #5b885b;border-radius:12px;background-color:#cde9b728}
+.meow-cafe #board .column.tutorial-dest {box-shadow:none}
+.meow-cafe #board .tutorial-dest .pot {outline:2px dashed #ae7834;outline-offset:1px}
+.meow-cafe #board .column.drag-valid {--drop-fill:#79b97e57;--drop-edge:#579862a3}
+.meow-cafe #board .column.drag-invalid {--drop-fill:#e88d8354;--drop-edge:#be736db3}
+.meow-cafe #board .column:is(.drag-valid,.drag-invalid) .rope {
+  outline:none;background:transparent;
+}
+.meow-cafe #board .column:is(.drag-valid,.drag-invalid) .rope::before {
+  content:'';position:absolute;inset:0 3% calc(var(--flower-step) * -.19);
+  border:1px solid var(--drop-edge);border-radius:10px;background:var(--drop-fill);pointer-events:none;
+}
+.meow-cafe #board .column:is(.drag-valid,.drag-invalid)::after {
+  position:absolute;z-index:5;top:min(94%,calc(17.433% + var(--capacity) * var(--flower-step) + var(--flower-step) * .23));
+  bottom:auto;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;
+  font:bold calc(var(--paper-width) * .033)/1.1 system-ui,sans-serif;
+}
+.meow-cafe #drop-alert:empty,.meow-cafe #drop-alert:not(:empty) + .instruction {display:none}
+.meow-cafe #drop-alert {
+  position:absolute;z-index:8;left:4%;right:4%;bottom:10.9%;min-height:5%;
+  display:flex;align-items:center;justify-content:center;gap:.55em;padding:.38em .7em;
+  border:2px solid #f1d1a2;border-radius:.7em;background:#783f30;color:#fff8e6;
+  box-shadow:0 2px 4px #68402555;pointer-events:none;text-align:center;
+  font:700 clamp(13px,calc(var(--paper-width) * .033),21px)/1.18 system-ui,sans-serif;
+}
+.meow-cafe #drop-alert::before {
+  content:'!';display:grid;place-items:center;flex:none;width:1.35em;height:1.35em;
+  border-radius:50%;background:#ffe7b6;color:#773e2c;
+}
+.meow-cafe #board .cafe-gather .rope .flower,.meow-cafe #board .cafe-parked .rope .flower {visibility:hidden}
+.cafe-litter {position:absolute;inset:0;pointer-events:none;z-index:5}
+.cafe-litter cafe-cat {position:absolute;width:var(--toy-size);aspect-ratio:1;transform-origin:center bottom;background:center bottom/contain no-repeat}
+.cafe-litter cafe-cat[data-ready] {background-image:none!important}
+.meow-cafe main .instruction {bottom:12.2%;font-size:clamp(10px,calc(14 * var(--u)),16px);background:#fff6dcf2;color:#553c24}
+.meow-cafe main .instruction:empty {display:none}
+.meow-cafe main nav {left:8.3%;right:7.8%;bottom:1.8%;height:8.2%;gap:3%}
+.meow-cafe main nav button {background:none!important;box-shadow:none;max-width:25%;padding:0}
+.meow-cafe main nav button img,.meow-cafe main nav button small {opacity:0}
+.meow-cafe main nav button b:not(:empty) {
+  top:1%;right:2%;display:grid;place-items:center;min-width:1.6em;height:1.6em;
+  padding:0 .32em;border:1.5px solid #fff0c9;border-radius:1em;
+  background:#626233;color:#fff9e7;box-shadow:0 1px 2px #67432280;
+  font:700 clamp(13px,calc(var(--paper-width) * .03),20px)/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.meow-cafe main nav button:disabled {background:#6455342b!important;border-radius:22%}
+
+body.meow-cafe::before {
+  content:"";position:fixed;inset:-5%;z-index:-1;pointer-events:none;
+  background:linear-gradient(#59462f80,#59462f80),url('./art/cafe.webp') center/cover;
+  filter:blur(22px);
+}
+body.meow-cafe main::before {display:none}
+.meow-cafe .nudge cafe-cat {animation:hint-nudge 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce) {.meow-cafe .nudge cafe-cat {animation:none}}
+
+/* One upholstered perch per slot. The short ends use the cord at the top of the same tile. */
+.meow-cafe #board .column::before,
+.meow-cafe #board .cafe-braid {
+  filter:saturate(.86) contrast(.97);
+}
+.meow-cafe #board .column::before {
+  content:'';position:absolute;top:13.946%;width:100%;height:3.487%;pointer-events:none;
+  background:var(--perch-art) center top / 100% var(--flower-step) no-repeat;
+}
+.meow-cafe #board .pot.art {height:12%;z-index:1}
+.meow-cafe #board .shelf {height:5.433%}
+.meow-cafe #board .rope {height:calc(var(--capacity) * var(--flower-step));padding:0}
+.meow-cafe #board .cafe-braid {
+  position:absolute;inset:0;pointer-events:none;
+  background:var(--perch-art) center top / 100% var(--flower-step) repeat-y;
+}
+.meow-cafe #board .cafe-braid::after {
+  content:'';position:absolute;top:100%;left:0;width:100%;height:calc(var(--flower-step) * .36);
+  background:var(--perch-art) center top / 100% var(--flower-step) no-repeat;
+  clip-path:inset(0 46% 0 round 0 0 4px 4px);
+}
+.meow-cafe #board .flower > img,.meow-cafe #board .flower > cafe-cat {
+  align-self:end; margin-bottom:calc(var(--flower-step) * .208);
+}
+.meow-cafe #board .empty-knot {top:calc((var(--slot) + .65) * var(--flower-step))}
+.meow-cafe #board .pot .badge img {opacity:1;width:1.45em;height:1.45em}
+.meow-cafe #board .locked .pot .badge,.meow-cafe #board .tunnel .tunnel-count {
+  z-index:2;top:54%;border-radius:1em;padding:.06em .35em;background:#fff1cc;
+  border:1px solid #a57948;font:bold calc(12 * var(--u))/1.25 Georgia,serif;color:#4c321a;
+}
+.meow-cafe #board .tunnel .pot::before {
+  display:block;content:'';inset:22% 17% 5%;height:auto;border-radius:50% 50% 35% 35%;
+  background:radial-gradient(ellipse at center,#4a2d1f 45%,#8b6442 65%,#c9a477 70%);border:0;
+}
+.meow-cafe .cafe-coin,.meow-cafe #board .bonus-pot .pot::after {
+  display:block;content:'';position:absolute;right:5%;bottom:8%;width:28%;aspect-ratio:1;
+  background:url('../assets/modern/shop_coin.webp') center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px #795321);pointer-events:none;
+}
+.meow-cafe #board .bonus-pot .pot::after {width:34%;right:0}
+.meow-cafe #stage-name {
+  visibility:visible;top:1.65%;left:50%;width:35%;height:4.4%;display:grid;place-items:center;
+  color:#553116;font:bold calc(var(--paper-width) * .06)/1 Georgia,serif;
+}
+.meow-cafe #difficulty:not([hidden]) {
+  visibility:visible;top:3.8%;left:21%;color:#53341f;background:#fff0cd;
+  border:1px solid #c7a065;border-radius:1em;padding:.1em .65em;
+  font:bold calc(12 * var(--u))/1.15 Georgia,serif;
+}
+.meow-cafe #skip-guide {bottom:18%;z-index:8}
+.meow-cafe #board .locked .rope::after {
+  inset:0 9%;border:1px solid #91885e;border-radius:5px 5px 10px 10px;
+  background:repeating-linear-gradient(0deg,#fff3c82b 0 4px,transparent 4px 8px),
+    repeating-linear-gradient(90deg,#879166e8 0 7px,#b9bf9ae8 7px 14px);
+  box-shadow:0 2px 3px #5c442f44;
+}
+.meow-cafe #board .locked .pot .badge {display:flex;gap:.1em;align-items:center;justify-content:center;white-space:nowrap;font-size:calc(15 * var(--u))}
+
+/* Keep a common foot anchor on the shelf and on the floating drag sprite. */
+.meow-cafe .flower cafe-cat {position:relative;overflow:visible}
+.meow-cafe > .flower > cafe-cat,.meow-cafe > .flower > img {
+  align-self:end;margin-bottom:calc(var(--flight-step,0px) * .208);
+}
+.meow-cafe #board .cat-seat.selected {transform:none;filter:none;z-index:4}
+
+@media (prefers-reduced-motion:no-preference) {
+  .meow-cafe .flower cafe-cat {transition:filter .15s ease-out}
+}
+
+.meow-cafe #board .column .pot {z-index:2}
+.meow-cafe #board .column .shelf::before {
+  content:'';position:absolute;inset:0 1% auto;height:13.2%;pointer-events:none;
+  background:var(--bed-art) center bottom / contain no-repeat;
+}
+.meow-cafe #board .column.cafe-vacated {visibility:hidden}
+
+.meow-cafe #board .column.cafe-gather {z-index:8}
+.meow-cafe #board .column .cafe-bed-lip {
+  position:absolute;pointer-events:none;z-index:6;
+  inset:auto auto 86.8% 50%;transform:translateX(-50%);
+  height:auto;aspect-ratio:320 / 189;mask:none;
+  background:var(--bed-art) center / 100% 100% no-repeat;
+  clip-path:polygon(0 33%,12% 45%,28% 54%,40% 56%,46% 48%,50% 44%,54% 48%,60% 56%,72% 54%,88% 45%,100% 33%,100% 100%,0 100%);
+}
+
+#tester-playback {
+  position:absolute;left:14%;top:2.8%;z-index:5;display:grid;justify-items:center;gap:2px;
+}
+#tester-playback #auto {
+  position:static;height:auto;padding:.35em .65em;color:#593c26;background:#fff0ca;
+  border:1px solid #b98c51;border-radius:.65em;font:700 calc(15 * var(--u))/1.2 Georgia,serif;
+}
+#auto-fps:not(:empty) {padding:.12em .45em;border-radius:1em;background:#fff3d9;color:#4b452e;font:700 calc(12 * var(--u))/1.15 system-ui}
+
+.meow-cafe > .flower:has(> cafe-cat[data-flight-sheet]),
+.meow-cafe > .flower > cafe-cat[data-flight-sheet]::part(art) {filter:none}
+
+/* On tall phones only the wallpaper between the shelf and the counter stretches.
+   The source illustration is 1024 × 1536; the HUD and its hit areas share its scale. */
+@media (max-width: 740px) and (max-aspect-ratio: 2/3) {
+  body.meow-cafe {
+    --paper-width:100vw;
+    --u:calc(var(--paper-width) / 540);
+    --scene-top:env(safe-area-inset-top,0px);
+    --scene-bottom:env(safe-area-inset-bottom,0px);
+    --lane-reference:91.31vw;
+  }
+  .meow-cafe main {
+    height:100dvh;isolation:isolate;
+    background:linear-gradient(#beae81,#efe4c8 9%,#e4c8a3 91%,#9b6635);
+  }
+  body.meow-cafe main::before {
+    content:'';display:block;position:absolute;inset:var(--scene-top) 0 var(--scene-bottom);
+    height:auto;box-sizing:border-box;z-index:-2;pointer-events:none;background:none;
+    border-style:solid;border-color:transparent;border-width:48vw 0 28vw;
+    border-image:url('./art/cafe.webp') 492 0 287 0 fill / 48vw 0 28vw 0 / 0 stretch;
+  }
+  .meow-cafe main::after {
+    content:'';position:absolute;inset:0 0 auto;height:calc(var(--scene-top) + 31.25vw);
+    z-index:-1;pointer-events:none;
+    background:url('./art/cafe-sill.webp') center bottom / 100% 31.25vw no-repeat,
+      url('./art/cafe-sill.webp') center top / 100% calc(var(--scene-top) * 110) no-repeat;
+  }
+  .meow-cafe #stage-name {top:calc(var(--scene-top) + 2.475vw);height:6.6vw}
+  .meow-cafe #difficulty:not([hidden]) {top:calc(var(--scene-top) + 5.7vw)}
+  .meow-cafe #progress {top:calc(var(--scene-top) + 9.57vw);height:4.35vw}
+  .meow-cafe #go-home {top:var(--scene-top);height:max(44px,11vw);width:max(44px,10vw)}
+  .meow-cafe #coin-count {top:calc(var(--scene-top) + 4.575vw);height:4.2vw}
+  .meow-cafe .tray-window {top:calc(var(--scene-top) + 26.85vw - var(--sill-cat) - var(--sill-rise));bottom:auto}
+  .meow-cafe #board {top:calc(var(--scene-top) + 31.934vw);bottom:calc(var(--scene-bottom) + 27vw);height:auto}
+  .meow-cafe #board .pot.art {height:calc(var(--lane-reference) * .12);flex:none}
+  .meow-cafe #board .shelf {height:calc(var(--lane-reference) * .05433);flex:none}
+  .meow-cafe #board .column .shelf::before {height:calc(var(--lane-reference) * .132)}
+  .meow-cafe #board .column::before {top:calc(var(--lane-reference) * .13946);height:calc(var(--lane-reference) * .03487)}
+  .meow-cafe #board .column .cafe-bed-lip {top:calc(var(--lane-reference) * .132);bottom:auto;transform:translate(-50%,-100%)}
+  .meow-cafe main nav {bottom:calc(var(--scene-bottom) + 2.7vw);height:12.3vw}
+  .meow-cafe main .instruction {bottom:calc(var(--scene-bottom) + 18.3vw)}
+  .meow-cafe #drop-alert {bottom:calc(var(--scene-bottom) + 16.35vw);min-height:7.5vw}
+  .meow-cafe #skip-guide {bottom:calc(var(--scene-bottom) + 30vw)}
+}

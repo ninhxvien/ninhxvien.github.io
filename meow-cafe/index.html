@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>Meow Café</title>
+  <script>
+    if (new URLSearchParams(location.search).has('level')) {
+      document.documentElement.classList.add('level-entry');
+      const runtime = document.createElement('link');
+      runtime.rel = 'modulepreload';
+      runtime.href = 'cafe/vendor/spine-canvas-3.8.js';
+      document.head.append(runtime);
+    }
+  </script>
+  <link rel="preload" href="data/unity-campaign.json" as="fetch" crossorigin fetchpriority="high">
+  <meta name="robots" content="noindex,nofollow">
+  <script type="module" src="app.js"></script>
+  <script defer src="splash.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cabinet.css">
+  <link rel="stylesheet" href="popups.css">
+  <link rel="stylesheet" href="cafe/board.css">
+  <link rel="stylesheet" href="cafe/salon.css">
+</head>
+<body data-build="release">
+  <main hidden>
+    <div id="tester-playback" hidden>
+      <button id="auto" type="button" aria-pressed="false">Tự giải</button>
+      <output id="auto-fps" aria-live="off"></output>
+    </div>
+    <h1 id="stage-name"></h1>
+    <div class="stats"><span id="difficulty"></span><span id="progress"></span></div>
+    <div id="drop-alert" role="status" aria-live="polite"></div>
+    <div class="instruction" id="message">Loading cats…</div>
+    <div class="tray-window"><div id="quota" aria-label="Collected cats"></div></div>
+    <section id="board" aria-label="Puzzle board"></section>
+    <nav>
+      <button id="undo"><img loading="lazy" alt="" src="assets/modern/icon_undo.webp"><small>Undo</small><b></b></button>
+      <button id="hint"><img loading="lazy" alt="" src="assets/modern/icon_hint.webp"><small>Hint</small><b></b></button>
+      <button id="add-rope"><img loading="lazy" alt="" src="assets/modern/icon_add_rope.webp"><small>Add Rope</small><b></b></button>
+      <button id="reset"><img loading="lazy" alt="" src="assets/modern/icon_reset.webp"><small>Reset</small><b></b></button>
+    </nav>
+  </main>
+  <dialog id="settings" class="plush-popup" aria-labelledby="settings-title">
+    <div class="popup-wrap">
+      <h2 class="popup-ribbon" id="settings-title">Settings</h2>
+      <form method="dialog" class="popup-close-form"><button class="popup-close" aria-label="Close settings">×</button></form>
+      <div class="panel-body">
+        <div class="option-row"><span>Sound</span><button id="toggle-sound"></button></div>
+        <div class="option-row"><span>Music</span><button id="toggle-music"></button></div>
+        <div class="option-row"><span>Vibration</span><button id="toggle-vibration"></button></div>
+        <div class="pause-navigation"><button id="pause-restart">Restart</button><button id="back-home">Go Home</button></div>
+      </div>
+      <div class="panel-actions"><form method="dialog"><button class="plush-action blue" id="resume-settings">Done</button></form></div>
+      <details class="settings-tools" hidden><summary>Level tools</summary>
+        <select id="theme" aria-label="Season on next start"><option value="auto">Season · Auto</option><option value="classic">Classic</option><option value="holiday">Christmas</option></select>
+        <header><button id="prev" aria-label="Previous level">‹</button><select id="levels" aria-label="Level"></select><button id="next" aria-label="Next level">›</button></header>
+        <pre id="info"></pre><button id="export">Download level JSON</button><button id="go-shop">Shop</button>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="game-panel" class="plush-popup" aria-labelledby="panel-title">
+    <div class="popup-wrap">
+      <h2 class="popup-ribbon" id="panel-title"></h2>
+      <form class="popup-close-form"><button type="button" class="popup-close" aria-label="Close">×</button></form>
+      <div class="panel-body"></div><div class="panel-actions"></div>
+    </div>
+  </dialog>
+  <div id="splash" aria-label="Loading Meow Café">
+    <div class="splash-page">
+      <span class="salon-host" aria-hidden="true"></span>
+      <strong class="salon-title">Meow Café</strong>
+      <figure class="splash-quote"><blockquote>Little by little, one travels far.</blockquote><figcaption>– Spanish proverb</figcaption></figure>
+      <progress class="splash-progress" aria-label="Loading"></progress>
+    </div>
+  </div>
+</body>
+</html>
