@@ -1040,10 +1040,9 @@ function cancelPointer(event) {
 }
 document.addEventListener('pointercancel', cancelPointer);
 function updateSelection(){
-  const targets=new Set(selected?legalMoves(state).filter(m=>m.src===selected.i&&m.j===selected.j).map(m=>m.dst):[]);
   for (const column of document.querySelectorAll('.column')) {
     const i=Number(column.dataset.column);
-    column.classList.toggle('target',targets.has(i) && tutorialAllowsMove(tutorial,selected.i,selected.j,i) && !occupiedByHarvest.has(i));
+    column.classList.remove('target');
     column.querySelectorAll('.flower').forEach((flower,j)=>{
       const picked=selected?.i===i && j>=selected.j;
       if (picked && !flower.classList.contains('selected')) flower.querySelector('cafe-cat')?.wakeOnRope?.();
