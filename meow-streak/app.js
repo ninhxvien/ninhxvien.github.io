@@ -501,6 +501,7 @@ function resumeClock(){if(clockStart===null&&!document.hidden&&!tutorial.active&
 function homeRoute(){const url=new URL(location);url.searchParams.delete('level');window.history.replaceState(null,'',url)}
 function showHome(){
   if(busy)return;
+  hideLevelLoader(true);
   clearBoosterCoach();clearLossWarning();clearDeadEndNudge();
   cancelHarvests();stopAuto();
   if(screen==='game' && moves)checkpoint();
@@ -1059,6 +1060,105 @@ function setBusy(value) {
   ui.hud(account.coins, tutorial.active, busy);
 }
 
+const decodedLevelUrls = new Set();
+let levelLoaderEl = null, levelLoaderHideTimer = 0, activeLevelLoadPromise = Promise.resolve();
+
+function ensureLevelLoader() {
+  if (levelLoaderEl && levelLoaderEl.isConnected) return levelLoaderEl;
+  const el = document.createElement('div');
+  el.id = 'level-loader';
+  el.hidden = true;
+  el.innerHTML = '<div class="ll-card"><div class="ll-spinner" aria-hidden="true"></div><div class="ll-title"></div><div class="ll-sub">Preparing the cats...</div></div>';
+  document.body.append(el);
+  levelLoaderEl = el;
+  return el;
+}
+
+function showLevelLoader(title) {
+  clearTimeout(levelLoaderHideTimer);
+  const el = ensureLevelLoader();
+  el.querySelector('.ll-title').textContent = title;
+  el.classList.remove('is-hiding');
+  el.hidden = false;
+}
+
+function hideLevelLoader(immediate = false) {
+  if (!levelLoaderEl) return;
+  clearTimeout(levelLoaderHideTimer);
+  if (immediate) {
+    levelLoaderEl.classList.remove('is-hiding');
+    levelLoaderEl.hidden = true;
+    return;
+  }
+  levelLoaderEl.classList.add('is-hiding');
+  levelLoaderHideTimer = setTimeout(() => {
+    if (levelLoaderEl) {
+      levelLoaderEl.hidden = true;
+      levelLoaderEl.classList.remove('is-hiding');
+    }
+  }, 210);
+}
+
+function preloadImageUrl(url) {
+  if (!url || decodedLevelUrls.has(url)) return Promise.resolve();
+  return new Promise(resolve => {
+    const img = new Image();
+    const done = () => { decodedLevelUrls.add(url); resolve(); };
+    img.onload = () => (typeof img.decode === 'function' ? img.decode().then(done, done) : done());
+    img.onerror = done;
+    img.src = url;
+  });
+}
+
+function waitForLevelAssets(board, quota) {
+  const tasks = [];
+  // 1. Decode every CSS perch & bed artwork referenced by this level's columns.
+  const cssUrls = new Set();
+  for (const col of board.querySelectorAll('.column')) {
+    for (const prop of ['--perch-art', '--bed-art']) {
+      const val = col.style.getPropertyValue(prop);
+      const m = val && val.match(/url\(["']?([^"')]+)["']?\)/);
+      if (m && m[1]) cssUrls.add(m[1]);
+    }
+  }
+  for (const url of cssUrls) tasks.push(preloadImageUrl(url));
+
+  // 2. Decode every visible <img> inside main (HUD icons, portraits, bags, boosters).
+  for (const img of document.querySelectorAll('main img')) {
+    if (!img.currentSrc && !img.getAttribute('src')) continue;
+    if (img.complete) {
+      if (img.naturalWidth > 0 && typeof img.decode === 'function') {
+        tasks.push(img.decode().catch(() => {}));
+      }
+    } else {
+      tasks.push(new Promise(resolve => {
+        const done = () => (typeof img.decode === 'function' ? img.decode().then(resolve, resolve) : resolve());
+        img.addEventListener('load', done, {once: true});
+        img.addEventListener('error', resolve, {once: true});
+      }));
+    }
+  }
+
+  // 3. Wait until every <cafe-cat> on the board & quota has loaded its Spine/WebP sheet and painted frame 0.
+  const cats = [...board.querySelectorAll('cafe-cat'), ...(quota ? quota.querySelectorAll('cafe-cat') : [])];
+  if (cats.length) {
+    const catsReady = customElements.whenDefined('cafe-cat').then(() => new Promise(resolve => {
+      const check = () => {
+        if (cats.every(c => !c.isConnected || c.hasAttribute('data-ready'))) resolve();
+        else requestAnimationFrame(check);
+      };
+      check();
+    }));
+    tasks.push(catsReady);
+  }
+
+  const allLoaded = Promise.all(tasks).then(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
+  const timeout = new Promise(resolve => setTimeout(resolve, 4500));
+  return Promise.race([allLoaded, timeout]);
+}
+
 function load(saved = null) {
   clearBoosterCoach();
   clearBoosterNotice();
@@ -1084,6 +1184,7 @@ function load(saved = null) {
   if(ix===0&&!account.firstLifeGrant){account.firstLifeGrant=true;account.unlimitedUntil=Date.now()+1800000;persist();}
   run = {id:ix+1,special,introShown:false,hardShown:false,introPraiseUsed:false,claps:[],withoutEmpty:0,addedAt:-1,reviveAt:[],trialUsed:false,seasonal:seasonalNow(),mascots:account.classic.length===10,bonus:special?null:bonusTarget(level,Math.random,specialBank.bonusMode)};
   runTag = `lv${ix+1}-${++runSeq}`;
+  const loadTag = runTag;
   comboTracker.reset({
     id: runTag,
     cap: level.capacity,
@@ -1099,21 +1200,53 @@ function load(saved = null) {
     elapsed=Number.isFinite(saved.elapsed)?Math.max(0,saved.elapsed):0;
     tutorial = restoreTutorial(tutorial, saved.tutorial);
   }
+  const behindSplash = Boolean(document.getElementById('splash'));
+  const useLoader = screen === 'game' && !behindSplash;
+  const loadStartedAt = performance.now();
+  if (useLoader) {
+    showLevelLoader(run.special ? 'Special Level' : `Level ${ix + 1}`);
+    setBusy(true);
+  }
   $('#tester-playback').hidden=!!run.special || !debugBypass;
   $('#auto-fps').textContent='';
   latchSkin();
   updateMusic();
-  setBusy(false);
-  resumeClock();
   window.scrollTo({top: 0});
   $('#levels').value = ix;
   const url = new URL(location);
   url.searchParams.set('level', ix + 1);
   window.history.replaceState(null, '', url);
   render();
-  playBoardIntro();
   preloadBoardCats($('#board'));
-  if (screen==='game' && !debugBypass) queueMicrotask(()=>{if(screen==='game')showLesson();});
+  if (screen !== 'game') {
+    setBusy(false);
+    resumeClock();
+    return;
+  }
+  const assetsReady = waitForLevelAssets($('#board'), $('#quota'));
+  activeLevelLoadPromise = assetsReady;
+  if (useLoader) {
+    assetsReady.then(() => {
+      if (runTag !== loadTag || screen !== 'game') return;
+      const remain = Math.max(0, 260 - (performance.now() - loadStartedAt));
+      setTimeout(() => {
+        if (runTag !== loadTag || screen !== 'game') return;
+        hideLevelLoader();
+        setBusy(false);
+        resumeClock();
+        playBoardIntro();
+        if (!debugBypass) showLesson();
+      }, remain);
+    });
+  } else {
+    setBusy(false);
+    resumeClock();
+    assetsReady.then(() => {
+      if (runTag !== loadTag || screen !== 'game') return;
+      playBoardIntro();
+      if (!debugBypass) showLesson();
+    });
+  }
 }
 
 function playBoardIntro() {
@@ -2186,8 +2319,8 @@ import('./cafe/cats.js').catch(() => {});
 const splashDone = new Promise(resolve => {
   if (holdSplash) { resolve(); return; }
   const startedAt = typeof window.__splashStartedAt === 'number' ? window.__splashStartedAt : 0;
-  const waitMs = Math.max(0, 2000 - (performance.now() - startedAt));
-  setTimeout(() => {
+  const minTimer = new Promise(r => setTimeout(r, Math.max(0, 2000 - (performance.now() - startedAt))));
+  Promise.all([minTimer, activeLevelLoadPromise]).then(() => {
     window.__setSplashProgress?.(100);
     const splashEl = document.querySelector('#splash');
     setTimeout(() => {
@@ -2197,7 +2330,7 @@ const splashDone = new Promise(resolve => {
       }
       resolve();
     }, 140);
-  }, waitMs);
+  });
 });
 portalReady.then(async game => {
   if (!game) return;
