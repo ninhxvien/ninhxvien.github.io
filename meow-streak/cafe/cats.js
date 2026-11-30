@@ -67,12 +67,14 @@ function warmFlightSheet(asset) {
   if (asset.flightRequested) return;
   asset.flightRequested=true;
   const image=new Image();
-  image.fetchPriority='low';
+  image.fetchPriority=isCoarseMobile?'auto':'low';
   image.src=new URL('./cats/'+asset.name+'/flight.webp',import.meta.url);
   image.decode().then(()=>{
     asset.flightSheet=image;
-    pendingAtlases.add(asset);
-    if (!warming){warming=true;prepareNextAtlas();}
+    if (!isCoarseMobile) {
+      pendingAtlases.add(asset);
+      if (!warming){warming=true;prepareNextAtlas();}
+    }
   },()=>{});
 }
 
@@ -100,7 +102,7 @@ function tick(now) {
   }
   const dt=last ? Math.min((now-last)/1000,.06) : 0;
   last=now;
-  if (document.body.classList.contains('meow-cafe')) cueSillMotion(dt);
+  if (!isCoarseMobile && document.body.classList.contains('meow-cafe')) cueSillMotion(dt);
   // While a group is actively dragged on mobile, pause quiet rope idle repaints completely
   // so 100% of frame budget goes to silky-smooth drag motion.
   const moving = boardDragging || Boolean(document.querySelector('body > .flower'));
@@ -257,6 +259,31 @@ class CafeCat extends HTMLElement {
     this.painted=true;
     if (!this.hasAttribute('data-ready')) this.dataset.ready='';
   }
+  paintFlightFast(mode, dt) {
+    const sheet=this.asset.flightSheet;
+    const anim=this.asset.data.findAnimation(mode) || this.asset.data.findAnimation('flyRight');
+    const dur=anim ? anim.duration : .6;
+    const count=Math.ceil(dur*flightCell.fps);
+    const rows=Math.ceil(count/flightCell.columns);
+    const w=sheet.naturalWidth/flightCell.columns, h=sheet.naturalHeight/(2*rows);
+    if (mode!==this.flightDirection) {
+      this.flightDirection=mode;
+      this.flightTime=0;
+      this.flightFrame=-1;
+      this.dataset.flightSheet='';
+      this.cell=-1;
+    }
+    this.flightTime=((this.flightTime||0)+dt)%dur;
+    const cell=Math.floor(this.flightTime/dur*count)%count;
+    if (this.flightFrame===cell && this.painted) return;
+    this.sizeSurface(false,w,h);
+    const row=Math.floor(cell/flightCell.columns)+(mode==='flyLeft'?rows:0);
+    this.ctx.clearRect(0,0,w,h);
+    this.ctx.drawImage(sheet,cell%flightCell.columns*w,row*h,w,h,0,0,w,h);
+    this.flightFrame=cell;
+    this.painted=true;
+    if (!this.hasAttribute('data-ready')) this.dataset.ready='';
+  }
   startActor() {
     this.actor=createActor(this.asset);
     const track=this.actor.state.getCurrent(0);
@@ -266,6 +293,27 @@ class CafeCat extends HTMLElement {
   }
   advance(dt) {
     const seat=this.parentElement;
+    // Mobile gameplay fast-path: pure 2D pre-baked spritesheets (idle.webp + flight.webp)
+    // with zero live WebGL Spine readbacks or GC spikes. Home (.salon-cat) still uses live Spine.
+    if (isCoarseMobile && this.sheet && !seat?.classList.contains('salon-cat')) {
+      const mode=this.dataset.pose || 'idle';
+      if ((mode==='flyLeft' || mode==='flyRight') && this.asset?.flightSheet) {
+        this.paintFlightFast(mode,dt);
+        return;
+      }
+      if (this.flightDirection) {
+        this.flightDirection=null;
+        this.flightFrame=-1;
+        delete this.dataset.flightSheet;
+      }
+      if ((boardDragging || harvestDepth > 0) && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {
+        return;
+      }
+      this.idleTime=(this.idleTime+dt*this.tempo)%this.duration;
+      if (paintBackground || this.cell<0 || !seat?.classList.contains('cat-seat')) this.paintIdle();
+      if (!this.painted) {this.dataset.ready='';this.painted=true;}
+      return;
+    }
     // On mobile touch devices, completely freeze stationary rope cats while dragging or harvesting
     // so 100% of frame budget goes to silky 60 FPS drag & jump-into-bed (no WebGL/2D uploads).
     if (isCoarseMobile && (boardDragging || harvestDepth > 0) && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {

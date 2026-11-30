@@ -23,7 +23,7 @@ export function createRopeMotion(board){
   function advance(now){
     const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
     for(const [id,p] of active){
-      const node=board.querySelector('[data-column="'+id+'"] .rope');
+      const node=p.rope && p.rope.isConnected ? p.rope : board.querySelector('[data-column="'+id+'"] .rope');
       if(!node||node.parentNode.dataset.born!==p.born){
         if(node)node.style.transform='';
         active.delete(id);continue;
