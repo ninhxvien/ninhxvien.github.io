@@ -1,0 +1,230 @@
+
+cat.png
+size: 1584,383
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+aixin_6
+  rotate: false
+  xy: 2, 7
+  size: 409, 374
+  orig: 426, 390
+  offset: 8, 12
+  index: -1
+ax
+  rotate: true
+  xy: 1061, 30
+  size: 86, 76
+  orig: 92, 92
+  offset: 4, 7
+  index: -1
+深蓝猫_右手1
+  rotate: false
+  xy: 684, 4
+  size: 87, 48
+  orig: 87, 48
+  offset: 0, 0
+  index: -1
+深蓝猫_右手2
+  rotate: false
+  xy: 1139, 31
+  size: 80, 85
+  orig: 80, 85
+  offset: 0, 0
+  index: -1
+深蓝猫_右眼
+  rotate: true
+  xy: 509, 2
+  size: 50, 49
+  orig: 52, 51
+  offset: 1, 1
+  index: -1
+深蓝猫_右眼2
+  rotate: false
+  xy: 1225, 139
+  size: 37, 42
+  orig: 39, 44
+  offset: 1, 1
+  index: -1
+深蓝猫_右眼白
+  rotate: true
+  xy: 897, 19
+  size: 91, 78
+  orig: 91, 78
+  offset: 0, 0
+  index: -1
+深蓝猫_右眼皮
+  rotate: true
+  xy: 1374, 41
+  size: 79, 64
+  orig: 79, 65
+  offset: 0, 0
+  index: -1
+深蓝猫_右眼皮2
+  rotate: false
+  xy: 1416, 10
+  size: 76, 29
+  orig: 76, 29
+  offset: 0, 0
+  index: -1
+深蓝猫_右耳
+  rotate: true
+  xy: 1494, 33
+  size: 77, 79
+  orig: 77, 79
+  offset: 0, 0
+  index: -1
+深蓝猫_右耳_发光
+  rotate: true
+  xy: 1444, 112
+  size: 130, 135
+  orig: 134, 135
+  offset: 0, 0
+  index: -1
+深蓝猫_嘴巴
+  rotate: false
+  xy: 1374, 3
+  size: 40, 36
+  orig: 44, 40
+  offset: 2, 2
+  index: -1
+深蓝猫_嘴巴2
+  rotate: true
+  xy: 560, 2
+  size: 50, 37
+  orig: 54, 41
+  offset: 2, 2
+  index: -1
+深蓝猫_嘴巴3口水
+  rotate: true
+  xy: 1061, 4
+  size: 24, 21
+  orig: 24, 21
+  offset: 0, 0
+  index: -1
+深蓝猫_嘴巴4
+  rotate: false
+  xy: 413, 2
+  size: 94, 50
+  orig: 99, 64
+  offset: 5, 0
+  index: -1
+深蓝猫_嘴巴5
+  rotate: true
+  xy: 734, 55
+  size: 55, 34
+  orig: 58, 46
+  offset: 2, 11
+  index: -1
+深蓝猫_尾巴1
+  rotate: true
+  xy: 1303, 30
+  size: 151, 69
+  orig: 151, 69
+  offset: 0, 0
+  index: -1
+深蓝猫_尾巴2
+  rotate: false
+  xy: 1363, 240
+  size: 79, 141
+  orig: 79, 141
+  offset: 0, 0
+  index: -1
+深蓝猫_尾巴2_发光
+  rotate: false
+  xy: 1225, 183
+  size: 136, 198
+  orig: 136, 198
+  offset: 0, 0
+  index: -1
+深蓝猫_左手1
+  rotate: false
+  xy: 599, 3
+  size: 83, 49
+  orig: 83, 49
+  offset: 0, 0
+  index: -1
+深蓝猫_左手2
+  rotate: false
+  xy: 977, 22
+  size: 82, 88
+  orig: 82, 88
+  offset: 0, 0
+  index: -1
+深蓝猫_左眼
+  rotate: false
+  xy: 770, 63
+  size: 47, 47
+  orig: 49, 49
+  offset: 1, 1
+  index: -1
+深蓝猫_左眼1
+  rotate: false
+  xy: 1264, 141
+  size: 37, 40
+  orig: 39, 42
+  offset: 1, 1
+  index: -1
+深蓝猫_左眼白
+  rotate: true
+  xy: 819, 17
+  size: 93, 76
+  orig: 93, 76
+  offset: 0, 0
+  index: -1
+深蓝猫_左眼皮
+  rotate: true
+  xy: 1374, 122
+  size: 83, 67
+  orig: 83, 68
+  offset: 0, 0
+  index: -1
+深蓝猫_左眼皮2
+  rotate: false
+  xy: 1363, 207
+  size: 78, 31
+  orig: 78, 31
+  offset: 0, 0
+  index: -1
+深蓝猫_左耳
+  rotate: true
+  xy: 1221, 31
+  size: 85, 80
+  orig: 85, 80
+  offset: 0, 0
+  index: -1
+深蓝猫_左耳_发光
+  rotate: false
+  xy: 1444, 244
+  size: 138, 137
+  orig: 141, 137
+  offset: 3, 0
+  index: -1
+深蓝猫_身体1
+  rotate: true
+  xy: 1000, 118
+  size: 263, 223
+  orig: 263, 223
+  offset: 0, 0
+  index: -1
+深蓝猫_身体2
+  rotate: false
+  xy: 734, 112
+  size: 264, 269
+  orig: 264, 269
+  offset: 0, 0
+  index: -1
+深蓝猫_身体2_发光
+  rotate: false
+  xy: 413, 54
+  size: 319, 327
+  orig: 322, 327
+  offset: 1, 0
+  index: -1
+睡觉z
+  rotate: true
+  xy: 773, 20
+  size: 41, 44
+  orig: 41, 44
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>Meow Streak</title>
+  <script>
+    if (new URLSearchParams(location.search).has('level')) {
+      document.documentElement.classList.add('level-entry');
+      const runtime = document.createElement('link');
+      runtime.rel = 'modulepreload';
+      runtime.href = 'cafe/vendor/spine-canvas-3.8.js';
+      document.head.append(runtime);
+    }
+  </script>
+  <link rel="preload" href="cafe/art/splash-bg.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="cafe/art/meow-streak-logo.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="cafe/art/salon.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="data/unity-campaign.json" as="fetch" crossorigin fetchpriority="high">
+  <style>
+    #splash {
+      position:fixed;inset:0;z-index:1600;display:grid;place-items:center;
+      background:#38271d;pointer-events:none;transition:opacity 280ms ease-out;
+      font-family:'Plush Nunito',ui-rounded,'Trebuchet MS',system-ui,sans-serif;
+    }
+    #splash.splash-exit {opacity:0}
+    #splash .splash-page {
+      position:relative;width:min(100vw,56.5dvh,520px);
+      height:min(100dvh,calc(min(100vw,56.5dvh,520px) * 1.77));
+      overflow:hidden;border-radius:0;
+      background:#4c3120 url('cafe/art/splash-bg.webp') center/cover no-repeat;
+      box-shadow:0 0 48px rgba(18,10,6,.62);
+    }
+    @media (max-width:740px) and (max-aspect-ratio:2/3) {
+      #splash .splash-page {width:100vw;height:100dvh;box-shadow:none}
+    }
+    #splash .splash-page::after {
+      content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+      background:linear-gradient(180deg,rgba(20,16,32,.18) 0%,transparent 28%,transparent 68%,rgba(38,20,9,.62) 100%);
+    }
+    #splash .splash-snow {position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+    #splash .splash-snow i {
+      position:absolute;top:-12px;left:var(--x,50%);width:var(--s,6px);height:var(--s,6px);
+      border-radius:50%;background:radial-gradient(#fff 35%,rgba(255,244,214,.65) 70%,transparent 100%);
+      opacity:0;animation:splash-flake var(--d,5.5s) var(--del,0s) linear infinite;
+    }
+    @keyframes splash-flake {
+      0% {opacity:0;transform:translate(0,0) scale(.7)}
+      15% {opacity:.85}
+      82% {opacity:.7}
+      100% {opacity:0;transform:translate(var(--dx,16px),46dvh) scale(1)}
+    }
+    #splash .splash-logo {
+      position:absolute;left:50%;top:10.5%;width:67%;height:auto!important;
+      object-fit:contain!important;transform:translateX(-50%);z-index:3;
+      filter:drop-shadow(0 6px 14px rgba(32,14,6,.55));
+      animation:splash-logo-bob 3.6s ease-in-out infinite;
+    }
+    @keyframes splash-logo-bob {
+      0%,100% {transform:translateX(-50%) translateY(0)}
+      50% {transform:translateX(-50%) translateY(-4px)}
+    }
+    #splash .splash-footer {
+      position:absolute;left:6%;right:6%;bottom:4.4%;z-index:4;
+      display:flex;flex-direction:column;align-items:center;gap:20px;
+    }
+    #splash .splash-quote {
+      width:100%;margin:0;padding:13px 18px 11px;box-sizing:border-box;text-align:center;
+      border-radius:16px;
+      background:linear-gradient(180deg,rgba(255,252,243,.95) 0%,rgba(248,233,202,.94) 100%);
+      border:2px solid #dfa95f;
+      box-shadow:inset 0 2px 0 #ffffffeb,0 4px 0 rgba(128,78,34,.75),0 10px 20px rgba(22,10,4,.48);
+      color:#4a2912;
+    }
+    #splash .splash-quote blockquote {
+      margin:0;font:900 clamp(17px,2.75dvh,22px)/1.28 'Plush Nunito',ui-rounded,sans-serif;
+      color:#4a2912;text-shadow:0 1px 0 rgba(255,253,245,.9);text-wrap:balance;
+    }
+    #splash .splash-quote figcaption {
+      margin-top:5px;font:800 clamp(12.5px,1.85dvh,15px)/1.1 'Plush Nunito',ui-rounded,sans-serif;
+      color:#8c5320;text-align:right;
+    }
+    #splash .splash-bar-wrap {width:100%;display:flex;flex-direction:column;gap:5px}
+    #splash .splash-bar-head {
+      display:flex;justify-content:space-between;align-items:center;padding:0 4px;
+      color:#fff6e2;font:900 clamp(12px,1.8dvh,14px)/1 'Plush Nunito',ui-rounded,sans-serif;
+      letter-spacing:.02em;text-shadow:0 1.5px 3px rgba(30,14,6,.75);
+    }
+    #splash .splash-meter {
+      width:100%;height:16px;padding:2.5px;box-sizing:border-box;border-radius:999px;
+      background:rgba(40,22,12,.82);border:2px solid #f4d8a4;
+      box-shadow:inset 0 2px 4px rgba(18,8,3,.65),0 4px 12px rgba(20,10,4,.45);
+      overflow:hidden;
+    }
+    #splash #splash-fill {
+      display:block;height:100%;width:16%;border-radius:999px;
+      background:linear-gradient(180deg,#fff3ba 0%,#f5c24c 52%,#d68a24 100%);
+      box-shadow:inset 0 1.5px 0 rgba(255,255,255,.78),0 0 10px rgba(255,213,108,.65);
+      transition:width 180ms ease-out;position:relative;overflow:hidden;
+    }
+    #splash #splash-fill::after {
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);
+      background-size:200% 100%;animation:splash-sheen 1.3s linear infinite;
+    }
+    @keyframes splash-sheen {from{background-position:200% 0}to{background-position:-200% 0}}
+  </style>
+  <script defer src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+  <script type="module" src="app.js"></script>
+  <script defer src="splash.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cabinet.css">
+  <link rel="stylesheet" href="popups.css">
+  <link rel="stylesheet" href="cafe/board.css">
+  <link rel="stylesheet" href="cafe/salon.css">
+</head>
+<body data-build="release">
+  <main hidden>
+    <div id="tester-playback" hidden>
+      <button id="auto" type="button" aria-pressed="false">Tự giải</button>
+      <output id="auto-fps" aria-live="off"></output>
+    </div>
+    <h1 id="stage-name"></h1>
+    <div class="stats"><span id="difficulty"></span><span id="progress"></span></div>
+    <div id="drop-alert" role="status" aria-live="polite"></div>
+    <div class="instruction" id="message">Waking up the cats…</div>
+    <div class="tray-window"><div id="quota" aria-label="Collected cats"></div></div>
+    <section id="board" aria-label="Puzzle board"></section>
+    <nav>
+      <button id="undo"><img alt="" src="assets/modern/icon_undo.webp"><small>Undo</small><b></b></button>
+      <button id="hint"><img alt="" src="assets/modern/icon_hint.webp"><small>Hint</small><b></b></button>
+      <button id="add-rope"><img alt="" src="assets/modern/icon_add_rope.webp"><small>Add Rope</small><b></b></button>
+      <button id="reset"><img alt="" src="assets/modern/icon_reset.webp"><small>Reset</small><b></b></button>
+    </nav>
+  </main>
+  <dialog id="settings" class="plush-popup" aria-labelledby="settings-title">
+    <div class="popup-wrap">
+      <h2 class="popup-ribbon" id="settings-title">Settings</h2>
+      <form method="dialog" class="popup-close-form"><button class="popup-close" aria-label="Close settings">×</button></form>
+      <div class="panel-body">
+        <div class="option-row"><span>Sound</span><button id="toggle-sound"></button></div>
+        <div class="option-row"><span>Music</span><button id="toggle-music"></button></div>
+        <div class="option-row"><span>Vibration</span><button id="toggle-vibration"></button></div>
+        <div class="pause-navigation"><button id="pause-restart">Restart</button><button id="back-home">Go Home</button></div>
+      </div>
+      <div class="panel-actions"><form method="dialog"><button class="plush-action blue" id="resume-settings">Done</button></form></div>
+      <details class="settings-tools" hidden><summary>Level tools</summary>
+        <select id="theme" aria-label="Season on next start"><option value="auto">Season · Auto</option><option value="classic">Classic</option><option value="holiday">Christmas</option></select>
+        <header><button id="prev" aria-label="Previous level">‹</button><select id="levels" aria-label="Level"></select><button id="next" aria-label="Next level">›</button></header>
+        <pre id="info"></pre><button id="export">Download level JSON</button><button id="go-shop">Shop</button>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="game-panel" class="plush-popup" aria-labelledby="panel-title">
+    <div class="popup-wrap">
+      <h2 class="popup-ribbon" id="panel-title"></h2>
+      <form class="popup-close-form"><button type="button" class="popup-close" aria-label="Close">×</button></form>
+      <div class="panel-body"></div><div class="panel-actions"></div>
+    </div>
+  </dialog>
+  <div id="splash" aria-label="Loading Meow Streak">
+    <div class="splash-page">
+      <div class="splash-snow" aria-hidden="true">
+        <i style="--x:24%;--s:5px;--d:5.4s;--del:0s;--dx:14px"></i>
+        <i style="--x:42%;--s:7px;--d:6.2s;--del:.9s;--dx:-12px"></i>
+        <i style="--x:60%;--s:5px;--d:5.1s;--del:1.7s;--dx:18px"></i>
+        <i style="--x:74%;--s:6px;--d:6.6s;--del:.4s;--dx:-14px"></i>
+        <i style="--x:34%;--s:4px;--d:4.8s;--del:2.2s;--dx:10px"></i>
+        <i style="--x:54%;--s:6px;--d:5.9s;--del:1.2s;--dx:-10px"></i>
+      </div>
+      <img class="splash-logo" src="cafe/art/meow-streak-logo.webp" alt="Meow Streak" fetchpriority="high">
+      <div class="splash-footer">
+        <figure class="splash-quote">
+          <blockquote>Little by little, one travels far.</blockquote>
+          <figcaption>– Spanish proverb</figcaption>
+        </figure>
+        <div class="splash-bar-wrap">
+          <div class="splash-bar-head"><span>Waking up the cats…</span><span id="splash-pct">16%</span></div>
+          <div class="splash-meter" role="progressbar" aria-label="Loading"><i id="splash-fill"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

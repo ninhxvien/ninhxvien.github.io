@@ -1,0 +1,9 @@
+{
+  "features": [
+    { "id": "mystery_bag", "level": 6, "title": "Mystery Cats", "icon": "bag", "hint": "Cats hide inside mystery boxes until exposed" },
+    { "id": "locked_rope", "level": 11, "title": "Locked Ropes", "icon": "lock", "hint": "Collect the tagged cats to unlock" },
+    { "id": "counter_lock", "level": 21, "title": "Counter Locks", "icon": "lock", "hint": "Finish enough beds to unlock" },
+    { "id": "toy_tunnel", "level": 51, "title": "Cat Tunnels", "icon": "tunnel", "hint": "A new cat slides out after each move" },
+    { "id": "frozen_beds", "level": 101, "title": "Frozen Beds", "icon": "ice", "hint": "Collect the sun cat to melt frozen beds" }
+  ]
+}

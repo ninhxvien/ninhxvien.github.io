@@ -1,0 +1,510 @@
+html, body {
+  overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+body.meow-cafe, body.cafe-home {
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+body.meow-cafe {
+  --paper-width:min(100vw,66.6667dvh,740px);
+  --wall-shadow:drop-shadow(calc(var(--paper-width) * .014) calc(var(--paper-width) * -.004) calc(var(--paper-width) * .004) #4b35234d);
+  background:#453a31;
+}
+.meow-cafe main {
+  position:relative; width:var(--paper-width); height:calc(var(--paper-width) * 1.5);
+  margin:0 auto;
+  background:url('./art/cafe-sill.webp') center top / 100% 20.833333% no-repeat,
+    #f4ead7 url('./art/cafe.webp') center / 100% 100% no-repeat;
+  box-shadow:0 0 42px #1a120c77;
+}
+.meow-cafe main.board-pulse {
+  animation:cafe-board-pulse 260ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes cafe-board-pulse {
+  0% {transform:none}
+  38% {transform:translateY(-2.5px) scale(1.006)}
+  100% {transform:none}
+}
+.meow-cafe #stage-name,.meow-cafe #difficulty,.meow-cafe .claw {visibility:hidden}
+.meow-cafe .tray-window {
+  --sill-cat:calc(var(--paper-width) * .094);--sill-rise:calc(var(--paper-width) * .020);
+  top:auto;bottom:82.1%;left:3.8%;right:3.8%;height:calc(var(--sill-cat) + var(--sill-rise));
+  overflow:visible;pointer-events:none;z-index:3;
+}
+.meow-cafe #quota {
+  position:relative;inset:auto;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));
+  grid-template-rows:100%;align-items:end;justify-items:center;width:100%;height:100%;
+  padding:0;margin:0;min-height:0;gap:0;overflow:visible;background:none;
+}
+.meow-cafe #quota > * {position:relative;grid-row:1;width:var(--sill-cat);aspect-ratio:1}
+.meow-cafe #quota cafe-cat {overflow:visible;transform-origin:center bottom;background:center bottom / contain no-repeat}
+.meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {
+  filter:brightness(1.035)
+    drop-shadow(calc(var(--paper-width) * -.0015) calc(var(--paper-width) * -.002) .45px #fff0d5d9)
+    drop-shadow(calc(var(--paper-width) * .0015) calc(var(--paper-width) * .0023) .65px #4f362a94);
+}
+/* Idle sheets already contain the fine edge light. On touch devices drop container
+   filter:drop-shadow passes so 60fps dragging never triggers GPU offscreen compositing. */
+@media (pointer:coarse) {
+  .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {filter:brightness(1.035)}
+  .meow-cafe #board,.meow-cafe #quota,.meow-cafe > .flower {filter:none}
+}
+.meow-cafe :is(#board,#quota,.flower) cafe-cat::part(baked-idle) {filter:none}
+.meow-cafe #quota .sill-hopping {z-index:2!important}
+.meow-cafe #quota cafe-cat[data-ready] {background-image:none!important}
+.meow-cafe #progress {
+  top:6.38%;left:50%;width:13.8%;height:2.9%;display:grid;place-items:center;
+  border-radius:999px;background:#838a6d;color:#fffdf5;font:700 calc(17 * var(--u))/1 Georgia,serif;
+  text-shadow:0 1px #4f573d;
+}
+.meow-cafe #coin-count {
+  right:2.9%;top:2.28%;width:12.8%;height:5.4%;display:grid;place-items:center;
+  background:transparent;font:900 calc(24 * var(--u))/1 'Plush Nunito',Georgia,serif;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#4e2d15;text-shadow:0 1px #fff8e6;
+}
+.meow-cafe #go-home {left:2.4%;top:1.4%;height:5.3%;width:9%}
+.meow-cafe #board {left:3.42%;right:2.83%;top:21.289%;height:60.873%;align-items:stretch;justify-content:center}
+.meow-cafe #board .column {
+  height:100%;width:100%;background-size:100% 100%;background-repeat:no-repeat;box-sizing:border-box;
+}
+.meow-cafe #board .pot.art {height:12%;width:90%;position:relative}
+.meow-cafe #board .pot img,.meow-cafe #board .rope-cord,.meow-cafe #board .empty-knot {opacity:0}
+.meow-cafe #board .shelf {height:2.25%;width:100%}
+.meow-cafe #board .rope {
+  height:82%;min-height:0!important;box-sizing:border-box;width:100%;
+  padding:calc(var(--flower-step) * .14) 0 0;display:flex;flex-direction:column;align-items:center;
+}
+.meow-cafe #board .flower {width:var(--toy-size);height:var(--flower-step);position:relative;display:grid;place-items:center}
+.meow-cafe #board .flower::before {display:none}
+.meow-cafe .flower img,.meow-cafe .flower cafe-cat {grid-area:1/1;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.meow-cafe .flower:has(cafe-cat[data-ready]) img {opacity:0}
+.meow-cafe cafe-cat {display:block;pointer-events:none}
+.meow-cafe > .flower {display:grid;place-items:center}
+.meow-cafe #board .flower,.meow-cafe > .flower {grid-template:minmax(0,1fr) / minmax(0,1fr)}
+.meow-cafe #board .flower > img,.meow-cafe > .flower > img {
+  height:auto;aspect-ratio:1;object-position:center bottom;
+}
+/* Cast the combined silhouette behind the entire row. Cats, braids and wicker
+   then occlude the projection wherever they overlap. */
+.meow-cafe #board,.meow-cafe #quota,.meow-cafe > .flower {
+  filter:var(--wall-shadow);
+}
+.meow-cafe .flower img {filter:none}
+.meow-cafe #board .flower.selected cafe-cat {filter:drop-shadow(0 0 3px #ffb91d) brightness(1.08)}
+.meow-cafe #board .column.target .rope {outline:2px dashed #5b885b;border-radius:12px;background-color:#cde9b728}
+.meow-cafe #board .column.tutorial-dest {box-shadow:none}
+.meow-cafe #board .column.tutorial-dest .rope {outline:none;background:transparent}
+.meow-cafe #board .tutorial-dest .pot {outline:none}
+.meow-cafe #board .tutorial-dest .rope::before {
+  content:'';position:absolute;inset:0 6% calc(var(--flower-step) * -.19);
+  border:2.5px solid #3eb867;border-radius:999px;background:#b8f5ba7a;pointer-events:none;
+  animation:cafe-guide-dest 1.15s ease-in-out infinite;
+}
+@keyframes cafe-guide-dest {
+  0%,100% {opacity:.72;box-shadow:0 0 0 0 #42c26b44}
+  50% {opacity:1;box-shadow:0 0 14px 2px #42c26b88}
+}
+.meow-cafe #board .flower.tutorial-source cafe-cat {
+  animation:cafe-guide-src 1s ease-in-out infinite;
+}
+@keyframes cafe-guide-src {
+  0%,100% {filter:drop-shadow(0 0 4px #ffd454) brightness(1.06)}
+  50% {filter:drop-shadow(0 0 10px #ffb91d) brightness(1.16)}
+}
+.meow-cafe #board .column.drag-valid {--drop-fill:#79b97e57;--drop-edge:#579862a3}
+.meow-cafe #board .column.drag-invalid {--drop-fill:#e88d8354;--drop-edge:#be736db3}
+.meow-cafe #board .column:is(.drag-valid,.drag-invalid) .rope {
+  outline:none;background:transparent;
+}
+.meow-cafe #board .column:is(.drag-valid,.drag-invalid) .rope::before {
+  content:'';position:absolute;inset:0 6% calc(var(--flower-step) * -.19);
+  border:1.5px solid var(--drop-edge);border-radius:999px;background:var(--drop-fill);pointer-events:none;
+}
+.meow-cafe #board .column:is(.drag-valid,.drag-invalid)::after {
+  position:absolute;z-index:5;top:min(94%,calc(17.433% + var(--capacity) * var(--flower-step) + var(--flower-step) * .23));
+  bottom:auto;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;
+  font:bold calc(var(--paper-width) * .033)/1.1 system-ui,sans-serif;
+}
+/* Polished Level 1 pastel guided tutorial card anchored above the baskets (Unity 0a2e5c61) */
+.meow-cafe #tutorial-card {
+  position:absolute;z-index:11;left:50%;top:12.6%;width:82%;max-width:424px;
+  transform:translateX(-50%);padding:.62em 1em;box-sizing:border-box;
+  border-radius:16px;border:2.5px solid #dae5f8;background:#fffffffa;color:#26243e;
+  box-shadow:0 5px 14px #2c1e3a33;text-align:center;white-space:pre-line;pointer-events:none;
+  font:800 clamp(12.5px,calc(var(--paper-width) * .035),19px)/1.3 'Plush Nunito',system-ui,sans-serif;
+}
+.meow-cafe #tutorial-card[hidden] {display:none}
+.meow-cafe #tutorial-card[data-step="0"] {background:#fffffffa;border-color:#dae5f8}
+.meow-cafe #tutorial-card[data-step="1"] {background:#fff8e3fa;border-color:#f5da92}
+.meow-cafe #tutorial-card[data-step="bag"] {background:#f7effefa;border-color:#d4b3f0}
+/* Forced first-time Booster Use spotlight prompt (Unity Lv5 Hint & Lv8 Add Rope) */
+.booster-coach {
+  position:fixed;inset:0;z-index:1200;pointer-events:auto;
+}
+.booster-coach-ring {
+  position:fixed;border-radius:16px;pointer-events:auto;cursor:pointer;
+  box-shadow:0 0 0 9999px rgba(24,14,10,.68),0 0 0 4px #ffd76b,0 0 22px 6px rgba(255,215,107,.75);
+  animation:booster-coach-pulse 1.15s ease-in-out infinite;
+}
+@keyframes booster-coach-pulse {
+  0%,100% {box-shadow:0 0 0 9999px rgba(24,14,10,.68),0 0 0 3.5px #ffd76b,0 0 16px 3px rgba(255,215,107,.55)}
+  50% {box-shadow:0 0 0 9999px rgba(24,14,10,.68),0 0 0 5.5px #fff0a8,0 0 26px 8px rgba(255,215,107,.88)}
+}
+.booster-coach-card {
+  position:fixed;left:50%;transform:translateX(-50%);width:min(86vw,380px);
+  padding:14px 18px;box-sizing:border-box;border-radius:18px;pointer-events:none;
+  background:linear-gradient(180deg,#fffef8 0%,#faecd0 100%);
+  border:3px solid #d4a362;color:#4a2e1b;text-align:center;
+  box-shadow:inset 0 2px #ffffffeb,0 5px 0 #8d6136,0 12px 26px rgba(20,10,4,.5);
+  font-family:'Plush Nunito',system-ui,sans-serif;
+  animation:cafe-card-pop 260ms cubic-bezier(.18,.84,.36,1.15) both;
+}
+.booster-coach-card h3 {margin:0 0 5px;font:900 22px/1.1 'Plush Nunito',Georgia,serif;color:#38613d}
+.booster-coach-card p {margin:0;font:800 15.5px/1.32 'Plush Nunito',sans-serif;color:#5a3820;white-space:pre-line}
+.booster-coach-hand {
+  position:fixed;width:64px;height:64px;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 4px 8px rgba(20,10,4,.5));
+  animation:booster-coach-tap 950ms ease-in-out infinite;
+}
+@keyframes booster-coach-tap {
+  0%,100% {transform:translate(0,0) rotate(-12deg) scale(1)}
+  45% {transform:translate(-5px,-8px) rotate(-6deg) scale(.92)}
+}
+.booster-fly-icon {
+  position:fixed;z-index:1300;width:54px;height:54px;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 4px 10px rgba(42,24,10,.45));
+}
+.meow-cafe #tutorial-card[data-step="2"] {background:#eafbf0fa;border-color:#b0e8c4}
+.meow-cafe #tutorial-card[data-step="3"] {background:#eef3fffa;border-color:#c2d4fa}
+.meow-cafe #tutorial-card.warn {background:#ffe7e9fa;border-color:#f7b4be;color:#7d1f2d}
+.meow-cafe #tutorial-card.pop {animation:cafe-tut-pop 220ms cubic-bezier(.22,1,.36,1)}
+.meow-cafe #tutorial-card.shake {animation:cafe-tut-shake 260ms ease-out}
+@keyframes cafe-tut-pop {
+  0% {opacity:.2;transform:translateX(-50%) translateY(6px) scale(.92)}
+  65% {opacity:1;transform:translateX(-50%) translateY(-1px) scale(1.025)}
+  100% {opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+}
+@keyframes cafe-tut-shake {
+  0%,100% {transform:translateX(-50%)}
+  18% {transform:translateX(calc(-50% - 7px))}
+  38% {transform:translateX(calc(-50% + 7px))}
+  58% {transform:translateX(calc(-50% - 5px))}
+  78% {transform:translateX(calc(-50% + 4px))}
+}
+.meow-cafe #drop-alert:empty {display:none}
+.meow-cafe #drop-alert {
+  position:absolute;z-index:10;left:6%;right:6%;top:21.4%;bottom:auto;min-height:4.4%;
+  display:flex;align-items:center;justify-content:center;gap:.45em;padding:.4em .85em;
+  border:2px solid #e6d2b5;border-radius:999px;background:#fffdf9f7;color:#4a2e1b;
+  box-shadow:0 5px 14px #2c1e3a38;pointer-events:none;text-align:center;
+  font:800 clamp(12.5px,calc(var(--paper-width) * .034),19px)/1.18 'Plush Nunito',system-ui,sans-serif;
+  animation:cafe-drop-pill 140ms ease-out;
+}
+@keyframes cafe-drop-pill {
+  from {opacity:0;transform:translateY(5px) scale(.94)}
+  to {opacity:1;transform:none}
+}
+.meow-cafe #drop-alert::before {
+  content:'!';display:grid;place-items:center;flex:none;width:1.3em;height:1.3em;
+  border-radius:50%;background:#c94d44;color:#fffaf2;font-size:.9em;
+}
+.meow-cafe #board .cafe-gather .rope .flower,.meow-cafe #board .cafe-parked .rope .flower {visibility:hidden}
+.cafe-litter {position:absolute;inset:0;pointer-events:none;z-index:5}
+.cafe-litter cafe-cat {position:absolute;width:var(--toy-size);aspect-ratio:1;transform-origin:center bottom;background:center bottom/contain no-repeat}
+.cafe-litter cafe-cat[data-ready] {background-image:none!important}
+.meow-cafe main .instruction {bottom:12.2%;font-size:clamp(10px,calc(14 * var(--u)),16px);background:#fffaf0f5;color:#4f311c;border:1px solid #d5b88c}
+.meow-cafe main .instruction:empty {display:none}
+.meow-cafe main nav {left:5.5%;right:5.5%;bottom:1.6%;height:8.8%;gap:2.6%}
+.meow-cafe main nav button {
+  position:relative;max-width:25%;padding:.22em .18em .18em;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(180deg,#fffef9 0%,#faecd4 62%,#ecd2a6 100%)!important;
+  border:2px solid #c4965c;border-radius:14px;
+  box-shadow:inset 0 2px 0 #ffffffeb,inset 0 -2px 0 #ddb57d66,0 3.5px 0 #8a5d32,0 5px 10px #351d0944;
+  transition:transform 90ms ease,box-shadow 90ms ease,filter 90ms ease;
+}
+.meow-cafe main nav button:active:enabled {
+  transform:translateY(2px);
+  box-shadow:inset 0 1px 0 #ffffffcc,0 1.5px 0 #8a5d32,0 2px 4px #351d0933;
+}
+.meow-cafe main nav button img {
+  opacity:1;position:static;width:54%;height:54%;max-height:38px;object-fit:contain;
+  filter:drop-shadow(0 1.5px 1.5px #4a2a0f38);pointer-events:none;
+}
+.meow-cafe main nav button small,.meow-cafe main nav #reset small {
+  opacity:1;position:static;color:#4e2d15!important;font:700 clamp(10px,calc(var(--paper-width) * .025),15px)/1.05 Georgia,serif;
+  text-shadow:0 1px #fffdf5!important;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;
+}
+.meow-cafe main nav button b:not(:empty) {
+  top:-7%;bottom:auto;right:-4%;left:auto;display:grid;place-items:center;min-width:1.55em;height:1.55em;
+  padding:0 .3em;border:1.5px solid #fff8e6;border-radius:1em;
+  background:linear-gradient(#669468,#456d48);color:#fffdf6;box-shadow:0 2px 4px #243b2666;
+  font:700 clamp(11px,calc(var(--paper-width) * .026),16px)/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.meow-cafe main nav button:disabled {filter:grayscale(.35) brightness(.93);opacity:.78}
+
+body.meow-cafe::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:#453a31 url('./art/ambient-bg.webp') center/cover no-repeat;
+}
+body.meow-cafe main::before {display:none}
+.meow-cafe .nudge cafe-cat {animation:hint-nudge 1s ease-in-out infinite}
+
+/* One upholstered perch per slot. The short ends use the cord at the top of the same tile. */
+.meow-cafe #board .column::before,
+.meow-cafe #board .cafe-braid {
+  filter:saturate(.86) contrast(.97);
+}
+.meow-cafe #board .column::before {
+  content:'';position:absolute;top:13.946%;width:100%;height:3.487%;pointer-events:none;
+  background:var(--perch-art) center top / 100% var(--flower-step) no-repeat;
+}
+.meow-cafe #board .pot.art {height:12%;z-index:1}
+.meow-cafe #board .shelf {height:5.433%}
+.meow-cafe #board .rope {height:calc(var(--capacity) * var(--flower-step));padding:0}
+.meow-cafe #board .cafe-braid {
+  position:absolute;inset:0;pointer-events:none;
+  background:var(--perch-art) center top / 100% var(--flower-step) repeat-y;
+}
+.meow-cafe #board .cafe-braid::after {
+  content:'';position:absolute;top:100%;left:0;width:100%;height:calc(var(--flower-step) * .36);
+  background:var(--perch-art) center top / 100% var(--flower-step) no-repeat;
+  clip-path:inset(0 46% 0 round 0 0 4px 4px);
+}
+.meow-cafe #board .flower > img,.meow-cafe #board .flower > cafe-cat {
+  align-self:end; margin-bottom:calc(var(--flower-step) * .208);
+}
+.meow-cafe #board .empty-knot {top:calc((var(--slot) + .65) * var(--flower-step))}
+.meow-cafe #board .pot .badge img {opacity:1;width:1.45em;height:1.45em}
+.meow-cafe #board .locked .pot .badge,.meow-cafe #board .tunnel .tunnel-count {
+  z-index:2;top:54%;border-radius:1em;padding:.06em .35em;background:#fff1cc;
+  border:1px solid #a57948;font:bold calc(12 * var(--u))/1.25 Georgia,serif;color:#4c321a;
+}
+.meow-cafe #board .tunnel .pot::before {
+  display:block;content:'';inset:22% 17% 5%;height:auto;border-radius:50% 50% 35% 35%;
+  background:radial-gradient(ellipse at center,#4a2d1f 45%,#8b6442 65%,#c9a477 70%);border:0;
+}
+.meow-cafe .cafe-coin,.meow-cafe #board .bonus-pot .pot::after {
+  display:block;content:'';position:absolute;right:5%;bottom:8%;width:28%;aspect-ratio:1;
+  background:url('../assets/modern/shop_coin.webp') center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px #795321);pointer-events:none;
+}
+.meow-cafe #board .bonus-pot .pot::after {width:34%;right:0}
+.meow-cafe #stage-name {
+  visibility:visible;top:1.65%;left:50%;width:35%;height:4.4%;display:grid;place-items:center;
+  color:#553116;font:bold calc(var(--paper-width) * .06)/1 Georgia,serif;
+}
+.meow-cafe #difficulty:not([hidden]) {
+  visibility:visible;top:9.8%;left:50%;transform:translateX(-50%);z-index:6;
+  color:#4a2e1b;background:#fff4d8;border:1.5px solid #c7a065;border-radius:999px;
+  padding:.18em .82em;white-space:nowrap;
+  font:800 calc(15 * var(--u))/1.15 'Plush Nunito',Georgia,serif;
+  box-shadow:0 2.5px 6px #30164444;
+}
+body.meow-cafe[data-difficulty=hard] #difficulty:not([hidden]) {
+  background:linear-gradient(#e86437,#bf3622);border-color:#ffe0a8;color:#fffef8;
+  text-shadow:0 1.5px #341670c8;box-shadow:0 3px 7px #30164460;
+}
+body.meow-cafe[data-difficulty=hard] #difficulty:not([hidden])::before {content:'🔥 ';font-size:.95em}
+body.meow-cafe[data-difficulty=superhard] #difficulty:not([hidden]) {
+  background:linear-gradient(#b82c66,#731747);border-color:#ffd0de;color:#fffef8;
+  text-shadow:0 1.5px #731014d2;box-shadow:0 3px 8px #3016446e;
+}
+body.meow-cafe[data-difficulty=superhard] #difficulty:not([hidden])::before {content:'🔥 ';font-size:.95em}
+body.meow-cafe[data-difficulty=bonus] #difficulty:not([hidden]) {
+  background:linear-gradient(#f7d063,#d99824);border-color:#fff3ba;color:#4a2b0d;
+}
+body.meow-cafe[data-difficulty=special] #difficulty:not([hidden]) {
+  background:linear-gradient(#7d58b5,#503482);border-color:#e5d2ff;color:#fff8ff;
+}
+/* Frozen bed overlay and sunlight badge (levels 101+) */
+.meow-cafe #board .column.frozen-pot .shelf::before {
+  filter:saturate(.55) brightness(1.16) hue-rotate(155deg);
+}
+.meow-cafe #board .column.frozen-pot .pot::after {
+  content:'❄';position:absolute;inset:12% 16% 10%;display:grid;place-items:center;
+  border-radius:14px;background:linear-gradient(155deg,#dff8ffcc,#7cc6e8b8);
+  border:2px solid #f4fcff;color:#27688a;font-size:calc(22 * var(--u));
+  box-shadow:inset 0 0 8px #ffffffcc,0 2px 5px #1e577544;pointer-events:none;z-index:3;
+}
+.meow-cafe .sun-badge {
+  position:absolute;left:4%;top:6%;z-index:3;width:30%;aspect-ratio:1;display:grid;place-items:center;
+  border-radius:50%;background:radial-gradient(#fff5b8,#f5a623);border:1.5px solid #fff8d9;
+  color:#8f3c00;font-size:calc(12 * var(--u));box-shadow:0 1px 3px #7a3e0055;pointer-events:none;
+}
+/* Pulsing red loss warning across active ropes (0.9s before revive popup) */
+.meow-cafe #board .column.loss-warning {
+  animation:cafe-loss-pulse .45s ease-in-out 2;
+}
+.meow-cafe #board .column.loss-warning .rope::before {
+  content:'';position:absolute;inset:0 3% calc(var(--flower-step) * -.19);
+  border:2px solid #e03947;border-radius:10px;background:#ff394745;pointer-events:none;
+  animation:cafe-loss-frame .45s ease-in-out 2;
+}
+@keyframes cafe-loss-pulse {
+  0%,100% {filter:none}
+  50% {filter:sepia(.35) saturate(2.2) hue-rotate(-24deg) brightness(1.03)}
+}
+@keyframes cafe-loss-frame {
+  0%,100% {opacity:.25}
+  50% {opacity:.92}
+}
+/* Booster nudge pulse (dead-end loop warning when Undo/Add Rope can still save the board) */
+.meow-cafe main nav button.booster-nudge {
+  animation:cafe-booster-nudge .85s ease-in-out infinite;
+  border-radius:22%;
+}
+.meow-cafe main nav button b.get-more {
+  background:#b8482d;border-color:#ffe7b6;
+}
+@keyframes cafe-booster-nudge {
+  0%,100% {transform:scale(1);box-shadow:0 0 0 0 #ffcf5600}
+  50% {transform:scale(1.1);box-shadow:0 0 0 5px #ffcf56bb,0 0 14px #ffb732aa}
+}
+/* Combo & Level 1 consecutive sticker praise (parity with Unity ComboPresenter.cs) */
+.cafe-praise {
+  position:absolute;z-index:12;pointer-events:none;transform:translate(-50%,-50%);
+  white-space:nowrap;font:900 calc(36 * var(--u))/1 'Plush Nunito',Georgia,serif;
+  letter-spacing:-.02em;-webkit-text-stroke:calc(2.6 * var(--u)) var(--praise-ink,#964a10);
+  paint-order:stroke fill;
+  filter:
+    drop-shadow(calc(2 * var(--u)) 0 0 #fffaf0)
+    drop-shadow(calc(-2 * var(--u)) 0 0 #fffaf0)
+    drop-shadow(0 calc(2 * var(--u)) 0 #fffaf0)
+    drop-shadow(0 calc(-2 * var(--u)) 0 #fffaf0)
+    drop-shadow(0 calc(5 * var(--u)) calc(6 * var(--u)) #3b1c0e55);
+  background:var(--praise-fill,linear-gradient(#fffabe,#ffc632));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+/* Count 2-3: Gold | Count 4-5: Orange | Count 6-7: Pink | Count 8+: Aqua */
+.cafe-praise[data-tier="1"] {--praise-fill:linear-gradient(#fffabe,#ffc632);--praise-ink:#964a10}
+.cafe-praise[data-tier="2"] {--praise-fill:linear-gradient(#ffe296,#ff7c34);--praise-ink:#962c12}
+.cafe-praise[data-tier="3"] {--praise-fill:linear-gradient(#ffd6ee,#ff5cb0);--praise-ink:#801854}
+.cafe-praise[data-tier="4"] {--praise-fill:linear-gradient(#c8fff8,#3cc8ff);--praise-ink:#14488c}
+.meow-cafe #skip-guide {
+  bottom:18%;z-index:8;padding:.3em .9em;border-radius:999px;
+  background:linear-gradient(180deg,#fffef9 0%,#f5e5c6 100%);
+  border:2px solid #c4965c;color:#4a2e1b;font:800 clamp(12px,calc(14 * var(--u)),16px)/1 'Plush Nunito',sans-serif;
+  box-shadow:inset 0 1.5px 0 #ffffffeb,0 2.5px 0 #8a5d32,0 4px 8px #351d0933;
+}
+.meow-cafe #skip-guide:active {transform:translateY(1.5px)}
+.meow-cafe #board .locked .rope::after {
+  inset:0 9%;border:1px solid #91885e;border-radius:5px 5px 10px 10px;
+  background:repeating-linear-gradient(0deg,#fff3c82b 0 4px,transparent 4px 8px),
+    repeating-linear-gradient(90deg,#879166e8 0 7px,#b9bf9ae8 7px 14px);
+  box-shadow:0 2px 3px #5c442f44;
+}
+.meow-cafe #board .locked .pot .badge {display:flex;gap:.1em;align-items:center;justify-content:center;white-space:nowrap;font-size:calc(15 * var(--u))}
+
+/* Keep a common foot anchor on the shelf and on the floating drag sprite. */
+.meow-cafe .flower cafe-cat {position:relative;overflow:visible}
+.meow-cafe > .flower > cafe-cat,.meow-cafe > .flower > img {
+  align-self:end;margin-bottom:calc(var(--flight-step,0px) * .208);
+}
+.meow-cafe #board .cat-seat.selected {transform:none;filter:none;z-index:4}
+
+.meow-cafe .flower cafe-cat {transition:filter .15s ease-out}
+
+.meow-cafe #board .column .pot {z-index:2}
+.meow-cafe #board .column .shelf::before {
+  content:'';position:absolute;inset:0 1% auto;height:13.2%;pointer-events:none;
+  background:var(--bed-art) center bottom / contain no-repeat;
+  transform-origin:50% 80%;
+}
+.meow-cafe #board .column.cushion-bounce .shelf::before {
+  animation:cafe-cushion-bounce 260ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes cafe-cushion-bounce {
+  0% {transform:scale(1,1)}
+  34% {transform:scale(1.09,.88) translateY(2px)}
+  72% {transform:scale(.97,1.04) translateY(-1px)}
+  100% {transform:scale(1,1)}
+}
+.meow-cafe #board .column.reject-shake .rope {
+  animation:cafe-reject-shake 280ms cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes cafe-reject-shake {
+  0%,100% {transform:translateX(0)}
+  20% {transform:translateX(-5px)}
+  45% {transform:translateX(5px)}
+  70% {transform:translateX(-3px)}
+  88% {transform:translateX(2px)}
+}
+.meow-cafe #board .column.cafe-vacated {visibility:hidden}
+
+.meow-cafe #board .column.cafe-gather {z-index:8}
+.meow-cafe #board .column .cafe-bed-lip {
+  position:absolute;pointer-events:none;z-index:6;
+  inset:auto auto 86.8% 50%;transform:translateX(-50%);
+  height:auto;aspect-ratio:320 / 189;mask:none;
+  background:var(--bed-art) center / 100% 100% no-repeat;
+  clip-path:polygon(0 33%,12% 45%,28% 54%,40% 56%,46% 48%,50% 44%,54% 48%,60% 56%,72% 54%,88% 45%,100% 33%,100% 100%,0 100%);
+}
+
+#tester-playback {
+  position:absolute;left:14%;top:8.6%;z-index:5;display:grid;justify-items:center;gap:2px;
+}
+#tester-playback #auto {
+  position:static;height:auto;padding:.35em .65em;color:#593c26;background:#fff0ca;
+  border:1px solid #b98c51;border-radius:.65em;font:700 calc(15 * var(--u))/1.2 Georgia,serif;
+}
+#auto-fps:not(:empty) {padding:.12em .45em;border-radius:1em;background:#fff3d9;color:#4b452e;font:700 calc(12 * var(--u))/1.15 system-ui}
+
+.meow-cafe > .flower:has(> cafe-cat[data-flight-sheet]),
+.meow-cafe > .flower > cafe-cat[data-flight-sheet]::part(art) {filter:none}
+
+/* On tall phones only the wallpaper between the shelf and the counter stretches.
+   The source illustration is 1024 × 1536; the HUD and its hit areas share its scale. */
+@media (max-width: 740px) and (max-aspect-ratio: 2/3) {
+  body.meow-cafe {
+    --paper-width:100vw;
+    --u:calc(var(--paper-width) / 540);
+    --scene-top:env(safe-area-inset-top,0px);
+    --scene-bottom:env(safe-area-inset-bottom,0px);
+    --lane-reference:91.31vw;
+  }
+  body.meow-cafe::before {display:none}
+  .meow-cafe main {
+    height:100dvh;isolation:isolate;
+    background:linear-gradient(#c6b298,#f4ead7 12%,#efe2cd 88%,#b07f4c);
+    box-shadow:none;
+  }
+  body.meow-cafe main::before {
+    content:'';display:block;position:absolute;inset:var(--scene-top) 0 var(--scene-bottom);
+    height:auto;box-sizing:border-box;z-index:-2;pointer-events:none;background:none;
+    border-style:solid;border-color:transparent;border-width:48vw 0 28vw;
+    border-image:url('./art/cafe.webp') 492 0 287 0 fill / 48vw 0 28vw 0 / 0 stretch;
+  }
+  .meow-cafe main::after {
+    content:'';position:absolute;inset:0 0 auto;height:calc(var(--scene-top) + 31.25vw);
+    z-index:-1;pointer-events:none;
+    background:url('./art/cafe-sill.webp') center bottom / 100% 31.25vw no-repeat,
+      url('./art/cafe-sill.webp') center top / 100% calc(var(--scene-top) * 110) no-repeat;
+  }
+  .meow-cafe #stage-name {top:calc(var(--scene-top) + 2.475vw);height:6.6vw}
+  .meow-cafe #difficulty:not([hidden]) {top:calc(var(--scene-top) + 14.8vw)}
+  .meow-cafe #tutorial-card {top:calc(var(--scene-top) + 17.8vw)}
+  .meow-cafe #drop-alert {top:calc(var(--scene-top) + 31.8vw);bottom:auto;min-height:7vw}
+  .meow-cafe #progress {top:calc(var(--scene-top) + 9.57vw);height:4.35vw}
+  .meow-cafe #go-home {top:var(--scene-top);height:max(44px,11vw);width:max(44px,10vw)}
+  .meow-cafe #coin-count {top:calc(var(--scene-top) + 3.42vw);height:8.1vw}
+  .meow-cafe .tray-window {top:calc(var(--scene-top) + 26.85vw - var(--sill-cat) - var(--sill-rise));bottom:auto}
+  .meow-cafe #board {top:calc(var(--scene-top) + 31.934vw);bottom:calc(var(--scene-bottom) + 27vw);height:auto}
+  .meow-cafe #board .pot.art {height:calc(var(--lane-reference) * .12);flex:none}
+  .meow-cafe #board .shelf {height:calc(var(--lane-reference) * .05433);flex:none}
+  .meow-cafe #board .column .shelf::before {height:calc(var(--lane-reference) * .132)}
+  .meow-cafe #board .column::before {top:calc(var(--lane-reference) * .13946);height:calc(var(--lane-reference) * .03487)}
+  .meow-cafe #board .column .cafe-bed-lip {top:calc(var(--lane-reference) * .132);bottom:auto;transform:translate(-50%,-100%)}
+  .meow-cafe main nav {bottom:calc(var(--scene-bottom) + 2.2vw);height:13.8vw}
+  .meow-cafe main .instruction {bottom:calc(var(--scene-bottom) + 18.8vw)}
+  .meow-cafe #skip-guide {bottom:calc(var(--scene-bottom) + 28vw)}
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  body.meow-cafe {
+    --paper-width:min(100vw,66.6667dvh);
+  }
+}

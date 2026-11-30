@@ -1,0 +1,279 @@
+
+cat.png
+size: 570,270
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+aixin_6
+  rotate: true
+  xy: 2, 63
+  size: 205, 187
+  orig: 213, 195
+  offset: 4, 6
+  index: -1
+ax
+  rotate: true
+  xy: 482, 162
+  size: 43, 39
+  orig: 46, 46
+  offset: 2, 3
+  index: -1
+cm_2_嘴_1
+  rotate: true
+  xy: 544, 8
+  size: 31, 24
+  orig: 31, 25
+  offset: 0, 0
+  index: -1
+cm_2_嘴_2
+  rotate: true
+  xy: 520, 226
+  size: 42, 34
+  orig: 42, 34
+  offset: 0, 0
+  index: -1
+cm_2_嘴_3
+  rotate: true
+  xy: 454, 196
+  size: 72, 24
+  orig: 72, 24
+  offset: 0, 0
+  index: -1
+cm_2_嘴_4
+  rotate: false
+  xy: 457, 128
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+cm_2_嘴_5
+  rotate: true
+  xy: 454, 148
+  size: 46, 26
+  orig: 47, 26
+  offset: 1, 0
+  index: -1
+cm_2_头顶毛_1
+  rotate: false
+  xy: 402, 122
+  size: 28, 20
+  orig: 28, 20
+  offset: 0, 0
+  index: -1
+cm_2_头顶毛_1光
+  rotate: true
+  xy: 120, 11
+  size: 50, 42
+  orig: 52, 44
+  offset: 0, 0
+  index: -1
+cm_2_头顶毛_2
+  rotate: true
+  xy: 520, 207
+  size: 17, 18
+  orig: 17, 18
+  offset: 0, 0
+  index: -1
+cm_2_头顶毛_2光
+  rotate: false
+  xy: 509, 82
+  size: 39, 41
+  orig: 42, 42
+  offset: 0, 1
+  index: -1
+cm_2_尾巴_1
+  rotate: false
+  xy: 403, 2
+  size: 82, 33
+  orig: 82, 33
+  offset: 0, 0
+  index: -1
+cm_2_尾巴_2
+  rotate: false
+  xy: 43, 4
+  size: 36, 57
+  orig: 36, 57
+  offset: 0, 0
+  index: -1
+cm_2_尾巴_2光
+  rotate: false
+  xy: 446, 40
+  size: 61, 81
+  orig: 61, 82
+  offset: 0, 1
+  index: -1
+cm_2_手_1
+  rotate: true
+  xy: 491, 125
+  size: 35, 34
+  orig: 35, 34
+  offset: 0, 0
+  index: -1
+cm_2_手_2
+  rotate: true
+  xy: 527, 126
+  size: 35, 34
+  orig: 35, 34
+  offset: 0, 0
+  index: -1
+cm_2_新上眼皮_1
+  rotate: true
+  xy: 164, 13
+  size: 48, 28
+  orig: 48, 28
+  offset: 0, 0
+  index: -1
+cm_2_新上眼皮_2
+  rotate: false
+  xy: 316, 2
+  size: 46, 28
+  orig: 46, 28
+  offset: 0, 0
+  index: -1
+cm_2_新下眼皮_1
+  rotate: true
+  xy: 523, 163
+  size: 42, 14
+  orig: 42, 17
+  offset: 0, 1
+  index: -1
+cm_2_新下眼皮_2
+  rotate: true
+  xy: 537, 41
+  size: 39, 15
+  orig: 39, 17
+  offset: 0, 0
+  index: -1
+cm_2_眉毛_1
+  rotate: false
+  xy: 164, 2
+  size: 17, 9
+  orig: 17, 9
+  offset: 0, 0
+  index: -1
+cm_2_眉毛_2
+  rotate: true
+  xy: 550, 108
+  size: 16, 10
+  orig: 16, 10
+  offset: 0, 0
+  index: -1
+cm_2_眼白_1
+  rotate: true
+  xy: 515, 4
+  size: 35, 27
+  orig: 35, 27
+  offset: 0, 0
+  index: -1
+cm_2_眼白_2
+  rotate: false
+  xy: 364, 2
+  size: 37, 28
+  orig: 37, 28
+  offset: 0, 0
+  index: -1
+cm_2_瞳孔_1
+  rotate: true
+  xy: 358, 120
+  size: 22, 20
+  orig: 22, 20
+  offset: 0, 0
+  index: -1
+cm_2_瞳孔_2
+  rotate: true
+  xy: 380, 121
+  size: 21, 20
+  orig: 21, 20
+  offset: 0, 0
+  index: -1
+cm_2_站手_1
+  rotate: true
+  xy: 81, 7
+  size: 54, 37
+  orig: 54, 37
+  offset: 0, 0
+  index: -1
+cm_2_耳朵_1
+  rotate: false
+  xy: 480, 207
+  size: 38, 61
+  orig: 38, 61
+  offset: 0, 0
+  index: -1
+cm_2_耳朵_1光
+  rotate: false
+  xy: 316, 32
+  size: 63, 85
+  orig: 63, 85
+  offset: 0, 0
+  index: -1
+cm_2_耳朵_2
+  rotate: false
+  xy: 2, 2
+  size: 39, 59
+  orig: 39, 59
+  offset: 0, 0
+  index: -1
+cm_2_耳朵_2光
+  rotate: false
+  xy: 381, 37
+  size: 63, 82
+  orig: 63, 82
+  offset: 0, 0
+  index: -1
+cm_2_脚_1
+  rotate: true
+  xy: 509, 41
+  size: 39, 26
+  orig: 39, 26
+  offset: 0, 0
+  index: -1
+cm_2_脚_2
+  rotate: true
+  xy: 487, 2
+  size: 36, 26
+  orig: 36, 26
+  offset: 0, 0
+  index: -1
+cm_2_身体坐_1
+  rotate: false
+  xy: 194, 6
+  size: 120, 111
+  orig: 121, 111
+  offset: 0, 0
+  index: -1
+cm_2_身体飞_1
+  rotate: false
+  xy: 335, 144
+  size: 117, 124
+  orig: 117, 124
+  offset: 0, 0
+  index: -1
+cm_2_身体飞_1光
+  rotate: false
+  xy: 191, 119
+  size: 142, 149
+  orig: 142, 149
+  offset: 0, 0
+  index: -1
+cm_眉毛_1
+  rotate: true
+  xy: 432, 123
+  size: 19, 11
+  orig: 19, 11
+  offset: 0, 0
+  index: -1
+cm_眉毛_2
+  rotate: true
+  xy: 445, 123
+  size: 19, 10
+  orig: 19, 10
+  offset: 0, 0
+  index: -1
+shuijiao
+  rotate: false
+  xy: 335, 120
+  size: 21, 22
+  orig: 21, 22
+  offset: 0, 0
+  index: -1

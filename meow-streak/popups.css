@@ -1,0 +1,169 @@
+@font-face{font-family:Plush Nunito;src:url('./assets/fonts/Nunito-SemiBold.ttf') format('truetype');font-weight:400 700;font-display:swap}
+@font-face{font-family:Plush Nunito;src:url('./assets/fonts/Nunito-Black.ttf') format('truetype');font-weight:800 1000;font-display:swap}
+.plush-popup {
+  --pu:calc(var(--paper-width) / 540); --purple:#74448a; --lilac:#d6a6de;
+  width:calc(462 * var(--pu));max-width:94vw;max-height:94dvh;
+  box-sizing:border-box;padding:calc(22 * var(--pu)) calc(5 * var(--pu)) calc(9 * var(--pu));
+  margin:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
+  border:0;border-radius:0;background:transparent;box-shadow:none;color:#432733;
+  font:700 calc(23 * var(--pu))/1.23 'Plush Nunito',sans-serif;text-align:center;
+}
+.plush-popup[open] {animation:plush-in .26s cubic-bezier(.18,.85,.32,1.13) both}
+.plush-popup::backdrop {background:rgba(15,7,17,.84)}
+@keyframes plush-in {from{opacity:0;transform:translateY(9px) scale(.93)}to{opacity:1;transform:none}}
+.plush-popup *{box-sizing:border-box}
+.plush-popup .popup-wrap {
+  position:relative;padding:calc(82 * var(--pu)) 5.2% calc(27 * var(--pu));
+  background:#fff6e7;border:calc(4 * var(--pu)) solid #d6a6de;border-radius:calc(18 * var(--pu));
+  box-shadow:0 calc(3 * var(--pu)) 0 calc(2 * var(--pu)) #73438a,0 calc(9 * var(--pu)) calc(13 * var(--pu)) #21102666;
+}
+.plush-popup h2.popup-ribbon {
+  position:absolute;z-index:1;left:12.6%;top:calc(-16 * var(--pu));width:75%;
+  min-height:calc(70 * var(--pu));display:grid;align-content:center;margin:0;
+  padding:.15em .1em .22em;border:calc(3 * var(--pu)) solid #8051a2;border-top-color:#ddaee8;
+  border-radius:calc(9 * var(--pu));background:linear-gradient(#b97acb,#a870bf);
+  box-shadow:0 calc(4 * var(--pu)) 0 #805195;text-shadow:0 .06em #88559b;
+  font:950 calc(34 * var(--pu))/1.02 'Plush Nunito',sans-serif;color:#fff9f1;
+}
+.popup-ribbon::before,.popup-ribbon::after {
+  content:'';position:absolute;top:34%;height:65%;width:7%;background:#925ca6;z-index:-1;
+}
+.popup-ribbon::before{left:-7%;clip-path:polygon(0 50%,100% 0,100% 100%)}
+.popup-ribbon::after{right:-7%;clip-path:polygon(0 0,100% 50%,0 100%)}
+.plush-popup form {margin:0}
+.plush-popup .popup-close-form {position:absolute;right:1.2%;top:1.3%;z-index:2;}
+.plush-popup button,.plush-popup select,.plush-popup summary{font:inherit}
+.plush-popup button {cursor:pointer;}
+.plush-popup .popup-close {display:grid;place-items:center;min-height:0;width:calc(43 * var(--pu));height:calc(43 * var(--pu));padding:0;margin:0;color:#fff9fc;background:#60326f;border:1px solid #4e235b;border-radius:22%;box-shadow:0 2px #492957;font:900 calc(36 * var(--pu))/1 sans-serif}
+.plush-popup .panel-body{display:grid;gap:calc(12 * var(--pu));max-height:65dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-width:0}
+.plush-popup .panel-actions {display:grid;gap:calc(10 * var(--pu));margin:calc(20 * var(--pu)) 0 0}
+.plush-popup .panel-actions:empty{display:none}
+.plush-popup .plush-action{
+  display:block;width:100%;min-height:calc(64 * var(--pu));padding:.42em .45em .57em;
+  background:transparent url('./assets/modern/popup_button_blue.webp') center/100% 100% no-repeat;border:none;
+  border-radius:999px;box-shadow:none;color:#1c3657;font-weight:950;font-size:calc(25 * var(--pu));margin:0;
+}
+.plush-popup .plush-action.gold {background-image:url('./assets/modern/popup_button_yellow.webp');color:#5b3816}
+.plush-action>img {display:inline-block;vertical-align:-.18em;width:1.06em;height:1.06em;object-fit:contain}
+.plush-popup button:disabled {cursor:default;filter:saturate(.48);opacity:.64}
+.plush-popup button:active:enabled{transform:translateY(1px)}
+.plush-popup button:focus-visible,.plush-popup summary:focus-visible {outline:3px solid #684585;outline-offset:2px}
+.plush-popup .panel-body img {display:block;object-fit:contain;margin:0;max-width:100%}
+.plush-popup .quilt-stage {position:relative;margin:auto;display:grid;place-items:center;width:100%;height:calc(158 * var(--pu));background:url('./assets/modern/shop_quilt.webp') center/100% 100%}
+.plush-popup .quilt-stage>img {width:49%;height:85%;filter:drop-shadow(0 2px 1px #63402236)}
+.plush-popup .picture-count {position:absolute;bottom:5%;left:50%;transform:translateX(-50%);color:#fff9f2;font-weight:950;text-shadow:1px 1px 2px #47263c,-1px -1px 2px #47263c}
+.story-text,.gift-content p {margin:.65em 0 .2em}
+.plush-popup .lesson-content {display:grid;justify-items:center;gap:.7em}
+.plush-popup .lesson-content img{width:100%;height:calc(138 * var(--pu));padding:2% 20%;background:url('./assets/modern/shop_quilt.webp') center/100% 100%}
+.plush-popup[data-kind=confirm] .quilt-stage {height:calc(115 * var(--pu));background:none}
+.plush-popup[data-kind=confirm] .quilt-stage>img{height:88%}
+.plush-popup .option-row{display:flex;align-items:center;justify-content:space-between;padding:.32em .55em .32em .9em;background:#fbe7d7;border-radius:.5em;color:#4d3544;font-weight:900}
+.plush-popup .option-row button,.plush-popup .pause-navigation button,.settings-tools button{
+  margin:0;min-height:0;background:#ecd4ed;color:#663979;border:0;border-bottom:2px solid #d3add1;padding:.22em .65em;border-radius:.42em;font-weight:900}
+.plush-popup .option-row button {width:26%;font-size:.9em}
+.plush-popup .option-row button[aria-pressed=false] {background:#e0d6d4;color:#645657}
+.pause-navigation {display:flex;justify-content:space-between;gap:1em;margin-top:.7em}
+.plush-popup .pause-navigation button {width:48%;padding:.45em .25em}
+.plush-popup .pause-navigation button:last-child{background:#f6d9da;color:#744254}
+.plush-popup .settings-tools {margin:.8em 0 0;padding:.5em;background:#faf0e6;font-size:.64em;text-align:center;border-radius:.55em;color:#6a5165}
+.settings-tools header{position:static;display:flex;align-items:center;justify-content:center;gap:.3em}
+.settings-tools select{min-width:0;width:auto}
+.settings-tools pre {white-space:pre-wrap}
+.plush-popup[data-kind=gift]{width:calc(496 * var(--pu))}
+.gift-content .gift-subtitle{font-weight:900;margin:0 0 .6em}
+.gift-content .gift-note,.gift-day small {font-size:.65em}
+.gift-grid {padding:2px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(7 * var(--pu))}
+.gift-day {position:relative;background:#fff1e2;border:2px solid #d8bdd5;border-radius:.45em;display:grid;grid-template-rows:auto 1fr auto;align-items:center;padding:.3em .08em;min-height:calc(148 * var(--pu))}
+.gift-day.today {border-color:#ecb54a;background:#fff9e7}
+.gift-day:last-child {grid-column:span 2}
+.day-number {font-size:.76em;color:#604175}
+.day-check {position:absolute;top:-.3em;right:-.18em;background:#89599c;color:white;border-radius:50%;padding:0 .22em;font-size:.7em}
+.reward-icons {display:flex;justify-content:center;align-items:center;gap:.3em}
+.reward-item {min-width:0;display:grid;place-items:center;gap:.15em}
+.plush-popup .reward-item img{height:calc(43 * var(--pu));width:calc(44 * var(--pu))}
+.reward-item b {font-size:.76em}
+.gift-day .reward-item b {color:#fff;border-radius:.45em;background:#965fa9;padding:.05em .25em}
+.gift-day .reward-icons {gap:.04em}
+.gift-day:last-child .reward-item {width:32%}
+.gift-day:last-child .reward-item img {width:88%}
+.plush-popup[data-kind=shop],.plush-popup[data-kind=arcade] {width:var(--paper-width);max-width:100vw;height:calc(1080 * var(--pu));max-height:100dvh;padding:0;overflow:hidden;border-radius:0}
+.plush-popup[data-kind=shop] .popup-wrap,.plush-popup[data-kind=arcade] .popup-wrap {height:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:#f4d4c8}
+.plush-popup:is([data-kind=shop],[data-kind=arcade]) .popup-ribbon {position:absolute;width:1px;min-height:1px;clip-path:inset(100%);overflow:hidden;}
+.plush-popup:is([data-kind=shop],[data-kind=arcade]) .popup-close-form {right:2%;top:2%}
+.plush-popup[data-kind=shop] .panel-body,.plush-popup[data-kind=arcade] .panel-body{height:100%;max-height:none;display:block}
+.plush-popup .shop-list {display:flex;flex-direction:column;gap:calc(9 * var(--pu));padding:0 2% 6%;background:linear-gradient(#ffddb7,#f5c8ce)}
+.plush-popup .shop-list .shop-wallet,.arcade-wallet {position:sticky;z-index:1;top:0;display:flex;gap:.6em;min-height:calc(75 * var(--pu));padding:.65em 16% .45em 2%;background:#ffe4d0;border:0;border-radius:0;align-items:center}
+.shop-wallet span,.arcade-wallet span{background:#fff2dc;color:#5a394e;display:flex;align-items:center;gap:.3em;border-radius:999px;padding:.07em .5em;box-shadow:0 2px 0 #bf998f}
+.plush-popup .shop-wallet img,.plush-popup .arcade-wallet img{width:1.15em;height:1.15em}
+.plush-popup .shop-package {position:relative;flex:none;width:100%;aspect-ratio:1.89;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent center/100% 100% no-repeat;color:#fff4db;font-weight:900}
+.plush-popup .shop-package>img {position:absolute;left:8%;top:18%;width:33%;height:58%;filter:drop-shadow(0 2px 2px #0006)}
+.shop-package .offer-details{position:absolute;inset:23% 9% 25% 44%;display:flex;flex-flow:column;justify-content:center;gap:.3em}
+.offer-details .benefit {display:block;font-size:.77em}
+.shop-package .benefit {text-align:left}
+.shop-package .benefit:before {content:'• ';color:#f5d27a}
+.shop-package .reward-icons{flex-wrap:wrap;gap:.14em .28em}
+.plush-popup .shop-package .reward-item{display:flex;gap:.12em;font-size:.8em}
+.plush-popup .shop-package .reward-item img{width:1.3em;height:1.4em}
+.pack-label,.pack-button{position:absolute;inset:78% auto auto 7%;height:16%;display:grid;align-content:center;color:#503149;font-size:.95em}
+.pack-button{left:auto;right:6%;width:34%;background:url('./assets/modern/shop_buy.webp') center/100% 100% no-repeat;color:white;text-shadow:0 1px #344b7d}
+.shop-heading {margin:.45em 0 0;color:#69416d}
+.plush-popup .shop-list .shop-stock {display:grid;grid-template-columns:repeat(2,1fr);background:none;border:0;padding:0;gap:.35em}
+.shop-stock-item {padding:.35em;background:#fff2df;border-radius:.75em;border:2px solid #dfb7bc;display:grid;justify-items:center;gap:.2em}
+.plush-popup .shop-stock-item>img {height:2.4em;width:3em}
+.shop-stock-item .plush-action{font-size:.77em;min-height:2.1em}
+.chest-picture {position:relative;height:calc(196 * var(--pu));display:grid;place-items:center}
+.plush-popup .chest-picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.chest-picture img:first-child{animation:chest-shake .85s ease-in-out both}
+.chest-picture img:last-child{animation:chest-open .32s .76s both}
+.chest-content .reward-icons{margin:.45em auto;animation:chest-open .4s .86s backwards}
+@keyframes chest-shake{0%,35%{transform:none}55%{transform:rotate(-5deg)}70%{transform:rotate(5deg)}90%{opacity:1}100%{opacity:0}}
+@keyframes chest-open{from{opacity:0;transform:translateY(8px) scale(.93)}to{opacity:1;transform:none}}
+#flow-screen.result-sheet {background:rgba(15,7,17,.84);font-family:'Plush Nunito',sans-serif}
+#flow-screen.result-sheet .win-card {width:calc(506 * var(--u));max-width:none;aspect-ratio:506/771;position:relative;padding:0;font-family:'Plush Nunito',sans-serif}
+.win-card #result-title{position:absolute;width:1px;height:1px;overflow:hidden;}
+.win-stage,.win-headline,.win-coins,#flow-screen .win-continue,.win-prizes {position:absolute;display:grid;align-content:center;justify-content:center;align-items:center;text-align:center}
+.win-stage {inset:12.55% 12% auto;height:6.4%;font-size:calc(30 * var(--u));color:#56394a;}
+.win-headline {inset:21.25% 16% auto;height:7.4%;font-size:calc(31 * var(--u));color:#4e3541}
+.win-prizes {left:15%;top:31%;width:70%;height:30%;display:flex;align-items:end;justify-content:center;}
+.win-prizes img{display:block;min-width:0;max-width:55%;height:94%;object-fit:contain;filter:drop-shadow(0 3px 2px #62473155);animation:prize-in .48s cubic-bezier(.18,.72,.23,1.22) both}
+.win-prizes.many{display:grid;grid-template-columns:repeat(5,1fr);align-content:center}
+.win-prizes.many img{max-width:100%;width:100%;height:auto}
+.win-coins {left:48%;width:21%;top:69.4%;height:8.2%;font-size:calc(35 * var(--u));color:#4d303d}
+#flow-screen.result-sheet #result-next {top:80%;left:7.7%;width:84.6%;height:11.6%;position:absolute;transform:none;margin:0;padding:0;background:transparent;color:#fffef6;box-shadow:none;text-shadow:0 .06em #32799d;font:950 calc(33 * var(--u))/1 'Plush Nunito',sans-serif}
+@keyframes prize-in {from{opacity:0;transform:translateY(8px) scale(.86)}}
+.arcade-page {position:relative;width:100%;height:100%;overflow:hidden;background:#f4c9b8 url('./assets/modern/shop_quilt.webp') center/auto 100%}
+.arcade-page .arcade-wallet{height:7%;min-height:0;font-size:.8em;padding-right:11%;position:relative}
+.arcade-status {position:absolute;top:10%;left:6%;width:88%;padding:.4em .1em;margin:0;background:#fff5df;border:2px solid #d9aec0;border-radius:.55em;font-weight:950;font-size:.92em}
+.machine-case,.arcade-sign,.machine-glass,.machine-console,.machine-head,.machine-chute,.arcade-page button,.machine-slot,.machine-clock {position:absolute;}
+.machine-case{left:-6.48%;top:18.7%;width:113%;height:48.43%;background:url('./assets/modern/home_claw_cabinet.webp') center/100% 100%}
+.arcade-sign {left:22%;top:22%;width:56%;color:#fff3de;font-size:1.25em;text-shadow:0 2px 2px #602f78}
+.machine-glass{left:10.93%;top:31.2%;width:78.15%;height:24.81%;overflow:hidden}
+.machine-glass img{position:absolute;object-fit:contain;height:auto!important}
+.arcade-page.power-off .machine-glass{background:#31274655}
+.machine-console{left:2.8%;top:64.35%;width:94.4%;height:20.1%;background:url('./assets/modern/home_claw_controls.webp') center/100% 100%}
+.machine-chute{left:11%;top:52%;width:13%;height:3.5%;background:url('./assets/modern/home_claw_chute.webp') center/contain no-repeat}
+.machine-head{top:36%;width:8.5%;height:5%;transform:translateX(-50%);pointer-events:none}
+.machine-head:before{content:'';position:absolute;bottom:73%;left:49%;width:4%;height:100%;background:#98819b}
+.plush-popup .machine-head img{width:60%;height:62%;margin:auto}
+.machine-head i{position:absolute;bottom:0;left:0;width:54%;height:70%;background:url('./assets/modern/claw_left.webp') center/contain no-repeat}
+.machine-head i:last-child{left:46%;background-image:url('./assets/modern/claw_right.webp')}
+.arcade-page button:not(.machine-back){margin:0;padding:0;border:0;background-color:transparent;box-shadow:none;touch-action:none}
+.arcade-page .machine-stick{left:16%;top:68%;height:10%;width:19%;background:url('./assets/modern/home_claw_stick.webp') center/contain no-repeat;transform-origin:50% 88%}
+.arcade-page .machine-grab{left:41.3%;top:71.6%;width:40.4%;height:8%;font-size:1.42em;font-weight:950;color:white;text-shadow:0 2px #419cc0}
+.machine-slot{left:68%;top:57.6%;width:18.6%;height:7%}
+.arcade-page .machine-token{left:71%;top:66.8%;height:6.5%;width:12%;background:url('./assets/modern/shop_coin.webp') center/contain no-repeat;z-index:1}
+.machine-clock{top:37%;right:14%;font-weight:950;color:#fff;text-shadow:0 1px 3px #573158}
+.arcade-page .machine-back{width:72%;left:14%;bottom:5%}
+#flow-screen:not(.result-sheet) .home-badges {left:60.7%;top:4.3%;width:17.7%;height:4.6%;padding-left:7%;background:#fff1d9;border-radius:999px;box-shadow:0 2px 1px #b7938c;color:#583d48;font:950 calc(24 * var(--u)) 'Plush Nunito',sans-serif}
+.home-badges img{position:absolute;left:-9%;top:-23%;width:59%;height:145%;object-fit:contain}
+.badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+.badge-grid>div{display:flex;flex-direction:column;align-items:center;gap:.3em;font-size:.78em}
+.badge-grid .locked img{filter:brightness(.29) sepia(.15);opacity:.8}
+.plush-popup .badge-grid img{width:87%;height:calc(93 * var(--pu))}
+.badge-collection>p{margin:.2em auto 1em;font-size:.83em}
+.plush-popup[data-closing]{pointer-events:none}
+.plush-popup.peeking {opacity:0!important}
+.plush-popup.peeking::backdrop {background:transparent}
+.plush-popup .peek-board {font:inherit;font-size:.68em;color:#785486;background:transparent;box-shadow:none;border:0;text-decoration:underline;touch-action:none;margin:.7em 0 0}
+.arcade-lock{position:absolute;left:26%;width:48%;top:39%;height:14.6%;display:grid;place-items:center;color:#fff4da;text-shadow:0 2px 2px #3e3557;pointer-events:none}
+.plush-popup .arcade-lock img{width:40%;height:100%}
