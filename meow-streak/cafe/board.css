@@ -93,7 +93,7 @@ body.meow-cafe {
   .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {filter:none!important}
 }
 .meow-cafe .flower img {filter:none}
-.meow-cafe #board .flower.selected cafe-cat {transform:scale(1.06)}
+.meow-cafe #board .flower.selected cafe-cat {transform:translateY(-6px) scale(1.09)}
 .meow-cafe #board .column.target .rope {outline:2px dashed #5b885b;border-radius:12px;background-color:#cde9b728}
 .meow-cafe #board .column.tutorial-dest {box-shadow:none}
 .meow-cafe #board .column.tutorial-dest .rope {outline:none;background:transparent}
@@ -417,7 +417,7 @@ body.meow-cafe[data-difficulty=special] #difficulty:not([hidden]) {
 }
 .meow-cafe #board .cat-seat.selected {transform:none;filter:none;z-index:4}
 
-.meow-cafe .flower cafe-cat {transition:filter .15s ease-out}
+.meow-cafe .flower cafe-cat {transition:transform .1s cubic-bezier(.22,1,.36,1),filter .15s ease-out}
 
 .meow-cafe #board .column .pot {z-index:2}
 .meow-cafe #board .column .shelf::before {

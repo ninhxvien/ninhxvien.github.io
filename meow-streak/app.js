@@ -719,7 +719,7 @@ function gameToy(type) {
 let drag = null;
 let pendingPress = null;
 let suppressClick = false;
-const DRAG_THRESHOLD = 8;
+const DRAG_THRESHOLD = 5;
 
 function canDrop(src,j,dst) {
   return !occupiedByHarvest.has(dst) && tutorialAllowsMove(tutorial,src,j,dst) && moveInfo(state,src,j,dst)>0;
@@ -904,14 +904,14 @@ function startDrag(d) {
   const leadType = state.cols[d.i][d.j];
   const leadColor = isHidden(leadType) ? 'gold' : cafeColor(trueType(leadType));
   d.leadColor = leadColor;
-  meow(leadType);
+  if (!d.pickedOnDown) meow(leadType);
   const origins = flowersIn(d.i).slice(d.j);
   ropeMotion.release(d.i,origins.length);
   const rects = origins.map((el, k) => {
     const {width, height} = intrinsicSize(el);
     return capturedSpriteRect(d, d.grip, k, d.gap, width, height);
   });
-  if (rects[0]) vfx.pickup(rects[0].left + rects[0].width / 2, rects[0].top + rects[0].height / 2, leadColor);
+  if (!d.pickedOnDown && rects[0]) vfx.pickup(rects[0].left + rects[0].width / 2, rects[0].top + rects[0].height / 2, leadColor);
   d.ghosts = origins.map((original, k) => {
     const pose = poseFromRect(rects[k]);
     const sprite = movingFlower(original, pose, k === 0);
@@ -999,7 +999,13 @@ document.addEventListener('pointerup', event => {
   }) : null;
   drag = null;
   cleanupDrag(d, dragged);
-  if (!dragged) return;
+  if (!dragged) {
+    if (d.pickedOnDown) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+    }
+    return;
+  }
   suppressClick = true;
   setTimeout(() => { suppressClick = false; }, 0);
   const liftedHead = headFromGrip({x, y: y - (d.touchLift || 0)}, d.grip);
@@ -1397,8 +1403,19 @@ function beginPointerOnFlower(flower, i, j, pointerId, clientX, clientY, timeSta
   }
   sound('sfx_pick_item', 1, .75);
   const rect = flower.getBoundingClientRect();
+  // Select & lift immediately on pointerdown (zero-latency hold feedback) unless tapping a different column to move or toggling off an already-selected cat.
+  let pickedOnDown = false;
+  if (!selected || (selected.i === i && selected.j !== j)) {
+    selected = {i, j};
+    pickedOnDown = true;
+    const t = state.cols[i][j];
+    meow(t);
+    vfx.pickup(rect.left + rect.width / 2, rect.top + rect.height / 2, isHidden(t) ? 'gold' : cafeColor(trueType(t)));
+    updateSelection();
+    if (tutorial.active) guide();
+  }
   const touchLift = pointerType === 'touch' ? Math.min(34, flowerStep * 0.42) : 0;
-  drag = {i, j, pointerId, pointerType, touchLift, x: clientX, y: clientY, dx: 0, dy: 0,
+  drag = {i, j, pointerId, pointerType, touchLift, pickedOnDown, x: clientX, y: clientY, dx: 0, dy: 0,
     sampleAt: timeStamp, vx: 0, vy: 0,
     gap: flowerStep, grip: {x: clientX - rect.left - rect.width / 2, y: clientY - rect.top - rect.height / 2}};
 }
