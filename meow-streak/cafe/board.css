@@ -98,10 +98,10 @@ body.meow-cafe {
 .meow-cafe #board .column.tutorial-dest {box-shadow:none}
 .meow-cafe #board .column.tutorial-dest .rope {outline:none;background:transparent}
 .meow-cafe #board .tutorial-dest .pot {outline:none}
-.meow-cafe #board .tutorial-dest .rope::before {
+.meow-cafe #board .column.tutorial-dest .rope::before {
   content:'';position:absolute;inset:0 6% calc(var(--flower-step) * -.19);
   border:2.5px solid #3eb867;border-radius:999px;background:#b8f5ba7a;pointer-events:none;
-  animation:cafe-guide-dest 1.15s ease-in-out infinite;
+  opacity:1;animation:cafe-guide-dest 1.15s ease-in-out infinite;
 }
 @keyframes cafe-guide-dest {
   0%,100% {opacity:.72}
@@ -124,19 +124,29 @@ body.meow-cafe {
   0%,100% {transform:scale(1)}
   50% {transform:scale(1.07)}
 }
-.meow-cafe #board .column.drag-valid {--drop-fill:#79b97e57;--drop-edge:#579862a3}
-.meow-cafe #board .column.drag-invalid {--drop-fill:#e88d8354;--drop-edge:#be736db3}
+.meow-cafe #board .column .rope::before {
+  content:'';position:absolute;inset:0 6% calc(var(--flower-step) * -.19);
+  border:1.5px solid var(--drop-edge,transparent);border-radius:999px;
+  background:var(--drop-fill,transparent);pointer-events:none;
+  opacity:0;transition:opacity 180ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out;
+}
+.meow-cafe #board .column.drag-valid {--drop-fill:#79b97e48;--drop-edge:#5798628c}
+.meow-cafe #board .column.drag-invalid {--drop-fill:#e88d8345;--drop-edge:#be736d99}
 .meow-cafe #board .column:is(.drag-valid,.drag-invalid) .rope {
   outline:none;background:transparent;
 }
 .meow-cafe #board .column:is(.drag-valid,.drag-invalid) .rope::before {
-  content:'';position:absolute;inset:0 6% calc(var(--flower-step) * -.19);
-  border:1.5px solid var(--drop-edge);border-radius:999px;background:var(--drop-fill);pointer-events:none;
+  opacity:1;
 }
 .meow-cafe #board .column:is(.drag-valid,.drag-invalid)::after {
   position:absolute;z-index:5;top:min(94%,calc(17.433% + var(--capacity) * var(--flower-step) + var(--flower-step) * .23));
   bottom:auto;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;
   font:bold calc(var(--paper-width) * .033)/1.1 system-ui,sans-serif;
+  animation:cafe-drop-fade 160ms ease-out;
+}
+@keyframes cafe-drop-fade {
+  from {opacity:0}
+  to {opacity:1}
 }
 /* Polished Level 1 pastel guided tutorial card anchored above the baskets (Unity 0a2e5c61) */
 .meow-cafe #tutorial-card {
