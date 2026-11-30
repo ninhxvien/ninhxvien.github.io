@@ -1,11 +1,10 @@
 import {loadCat,createActor} from './meow-spine.js';
 import {createPoseSurface,frameWidth,frameHeight,footLine,idleCell,flightCell} from './mesh.js';
 
-const live = new Set(), sheets = new Map(), flightImages = new Map();
-const FLY_DURATION = {red:1,blue:1.3333,yellow:1.3333,black:1,pink:1,orange:1,lightblue:1,green:1.3333,purple:1,brown:1.3333};
+const live = new Set(), sheets = new Map();
 const ropeNappers = new Set();
 const isCoarseMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const IDLE_STRIDE = isCoarseMobile ? 2 : 1; // 30 FPS smooth idle on mobile (50% fewer GPU uploads than 60 FPS)
+const IDLE_STRIDE = 1; // Full 60 FPS idle animation parity with PC
 // Composite up to four Spine poses before copying any tile out of WebGL.
 const poseBatchSize=4, pendingPoses=[];
 let collectingPoses=false;
@@ -44,13 +43,6 @@ function idleSheet(color) {
   }
   return sheets.get(color);
 }
-function warmFlightColor(color) {
-  if (!color || flightImages.has(color)) return;
-  flightImages.set(color, null);
-  const image = new Image();
-  image.src = new URL('./cats/'+color+'/flight.webp',import.meta.url);
-  image.decode().then(() => { flightImages.set(color, image); }, () => {});
-}
 
 // Optional flight art starts after the idle rig is visible. A missing sheet
 // leaves the live renderer in charge for the entire move.
@@ -79,10 +71,8 @@ function warmFlightSheet(asset) {
   image.src=new URL('./cats/'+asset.name+'/flight.webp',import.meta.url);
   image.decode().then(()=>{
     asset.flightSheet=image;
-    if (!isCoarseMobile) {
-      pendingAtlases.add(asset);
-      if (!warming){warming=true;prepareNextAtlas();}
-    }
+    pendingAtlases.add(asset);
+    if (!warming){warming=true;prepareNextAtlas();}
   },()=>{});
 }
 
@@ -110,7 +100,7 @@ function tick(now) {
   }
   const dt=last ? Math.min((now-last)/1000,.06) : 0;
   last=now;
-  if (!isCoarseMobile && document.body.classList.contains('meow-cafe')) cueSillMotion(dt);
+  if (document.body.classList.contains('meow-cafe')) cueSillMotion(dt);
   // While a group is actively dragged on mobile, pause quiet rope idle repaints completely
   // so 100% of frame budget goes to silky-smooth drag motion.
   const moving = boardDragging || Boolean(document.querySelector('body > .flower'));
@@ -142,28 +132,6 @@ class CafeCat extends HTMLElement {
   }
   async connectedCallback() {
     const color = this.dataset.color;
-    const mobile2D = isCoarseMobile && !this.parentElement?.classList.contains('salon-cat');
-    if (mobile2D) {
-      if (!this.sheet) {
-        try {
-          const sheet = await idleSheet(color);
-          if (sheet && !this.sheet) {
-            this.sheet = sheet;
-            this.duration = 1.5;
-            this.idleTime = this.phase * this.duration;
-            const frames = Math.ceil(this.duration * idleCell.fps);
-            this.cellWidth = sheet.naturalWidth / idleCell.columns;
-            this.cellHeight = sheet.naturalHeight / Math.ceil(frames / idleCell.columns);
-          }
-        } catch (error) { console.warn('Meow 2D sheet:', error); return; }
-      }
-      if (!this.isConnected) return;
-      warmFlightColor(color);
-      live.add(this);
-      if (!this.painted) this.advance(0);
-      wakeCats();
-      return;
-    }
     if (!this.asset) {
       try {
         const [asset,sheet]=await Promise.all([loadCat(color),idleSheet(color)]);
@@ -290,29 +258,6 @@ class CafeCat extends HTMLElement {
     this.painted=true;
     if (!this.hasAttribute('data-ready')) this.dataset.ready='';
   }
-  paintFlightFast(mode, dt, sheet) {
-    const dur=FLY_DURATION[this.dataset.color] ?? 1;
-    const count=Math.ceil(dur*flightCell.fps);
-    const rows=Math.ceil(count/flightCell.columns);
-    const w=sheet.naturalWidth/flightCell.columns, h=sheet.naturalHeight/(2*rows);
-    if (mode!==this.flightDirection) {
-      this.flightDirection=mode;
-      this.flightTime=0;
-      this.flightFrame=-1;
-      this.dataset.flightSheet='';
-      this.cell=-1;
-    }
-    this.flightTime=((this.flightTime||0)+dt)%dur;
-    const cell=Math.floor(this.flightTime/dur*count)%count;
-    if (this.flightFrame===cell && this.painted) return;
-    this.sizeSurface(false,w,h);
-    const row=Math.floor(cell/flightCell.columns)+(mode==='flyLeft'?rows:0);
-    this.ctx.clearRect(0,0,w,h);
-    this.ctx.drawImage(sheet,cell%flightCell.columns*w,row*h,w,h,0,0,w,h);
-    this.flightFrame=cell;
-    this.painted=true;
-    if (!this.hasAttribute('data-ready')) this.dataset.ready='';
-  }
   startActor() {
     this.actor=createActor(this.asset);
     const track=this.actor.state.getCurrent(0);
@@ -322,30 +267,6 @@ class CafeCat extends HTMLElement {
   }
   advance(dt) {
     const seat=this.parentElement;
-    // Mobile gameplay fast-path: pure 2D pre-baked spritesheets (idle.webp + flight.webp)
-    // with zero live WebGL Spine readbacks, zero SkeletonJson parsing, and zero GC spikes.
-    if (isCoarseMobile && this.sheet && !seat?.classList.contains('salon-cat')) {
-      const mode=this.dataset.pose || 'idle';
-      const fSheet=flightImages.get(this.dataset.color) || this.asset?.flightSheet;
-      if ((mode==='flyLeft' || mode==='flyRight') && fSheet) {
-        this.paintFlightFast(mode,dt,fSheet);
-        return;
-      }
-      if (this.flightDirection) {
-        this.flightDirection=null;
-        this.flightFrame=-1;
-        delete this.dataset.flightSheet;
-      }
-      this.idleTime=(this.idleTime+dt*this.tempo)%this.duration;
-      if (this.cell<0 || !seat?.classList.contains('cat-seat') || paintBackground || isCoarseMobile) this.paintIdle();
-      if (!this.painted) {this.dataset.ready='';this.painted=true;}
-      return;
-    }
-    // On mobile touch devices, completely freeze stationary rope cats while dragging or harvesting
-    // so 100% of frame budget goes to silky 60 FPS drag & jump-into-bed (no WebGL/2D uploads).
-    if (isCoarseMobile && (boardDragging || harvestDepth > 0) && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {
-      return;
-    }
     let mode=this.dataset.pose || (seat?.classList.contains('selected')?'select':'idle');
     if (!this.dataset.pose && mode==='idle' && seat?.classList.contains('cat-seat')) {
       mode=this.ropeIdle(dt,seat);

@@ -93,16 +93,7 @@ body.meow-cafe {
   .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {filter:none!important}
 }
 .meow-cafe .flower img {filter:none}
-.meow-cafe #board .flower.selected cafe-cat {
-  transform:translateY(-6px) scale(1.08);
-  animation:cafe-cat-pick 220ms cubic-bezier(.22,1,.36,1);
-}
-@keyframes cafe-cat-pick {
-  0% {transform:translateY(0) scale(1,1)}
-  35% {transform:translateY(1px) scale(1.12,.90)}
-  72% {transform:translateY(-9px) scale(.97,1.12)}
-  100% {transform:translateY(-6px) scale(1.08,1.08)}
-}
+.meow-cafe #board .flower.selected cafe-cat {transform:translateY(-5px) scale(1.06)}
 .meow-cafe #board .column.target .rope {outline:2px dashed #5b885b;border-radius:12px;background-color:#cde9b728}
 .meow-cafe #board .column.tutorial-dest {box-shadow:none}
 .meow-cafe #board .column.tutorial-dest .rope {outline:none;background:transparent}
