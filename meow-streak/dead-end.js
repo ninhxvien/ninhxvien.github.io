@@ -28,15 +28,31 @@ export function deadEndKey(state) {
   return out;
 }
 
+function cloneState(s) {
+  return {
+    ...s,
+    cols: s.cols.map(c => c.slice()),
+    jars: s.jars.slice(),
+    caps: s.caps.slice(),
+    gone: s.gone.slice(),
+    cups: s.cups.slice(),
+    born: s.born ? s.born.slice() : undefined,
+    locks: s.locks.map(l => l ? {...l} : {}),
+    frozen_pots: s.frozen_pots ? s.frozen_pots.slice() : undefined,
+    tunnels: s.tunnels ? s.tunnels.map(t => t ? t.slice() : null) : undefined,
+    reveal_memory: s.reveal_memory ? {...s.reveal_memory} : undefined,
+  };
+}
+
 export function isDeadEnd(state, level, budget = DEFAULT_DEAD_END_BUDGET) {
   if (isWin(state, level)) return false;
   const seen = new Set([deadEndKey(state)]);
-  const queue = [structuredClone(state)];
+  const queue = [cloneState(state)];
   let head = 0;
   while (head < queue.length) {
     const current = queue[head++];
     for (const m of legalMoves(current)) {
-      const next = structuredClone(current);
+      const next = cloneState(current);
       if (!move(next, level, m.src, m.j, m.dst)) continue;
       if (isWin(next, level)) return false;
       const key = deadEndKey(next);

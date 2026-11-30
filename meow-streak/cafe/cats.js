@@ -1,7 +1,8 @@
 import {loadCat,createActor} from './meow-spine.js';
 import {createPoseSurface,frameWidth,frameHeight,footLine,idleCell,flightCell} from './mesh.js';
 
-const live = new Set(), sheets = new Map();
+const live = new Set(), sheets = new Map(), flightImages = new Map();
+const FLY_DURATION = {red:1,blue:1.3333,yellow:1.3333,black:1,pink:1,orange:1,lightblue:1,green:1.3333,purple:1,brown:1.3333};
 const ropeNappers = new Set();
 const isCoarseMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const IDLE_STRIDE = isCoarseMobile ? 3 : 1; // 20 FPS idle texture updates on mobile (67% fewer GPU uploads)
@@ -42,6 +43,13 @@ function idleSheet(color) {
     sheets.set(color,image.decode().then(()=>image,()=>null));
   }
   return sheets.get(color);
+}
+function warmFlightColor(color) {
+  if (!color || flightImages.has(color)) return;
+  flightImages.set(color, null);
+  const image = new Image();
+  image.src = new URL('./cats/'+color+'/flight.webp',import.meta.url);
+  image.decode().then(() => { flightImages.set(color, image); }, () => {});
 }
 
 // Optional flight art starts after the idle rig is visible. A missing sheet
@@ -133,9 +141,32 @@ class CafeCat extends HTMLElement {
     this.cell=-1;
   }
   async connectedCallback() {
+    const color = this.dataset.color;
+    const mobile2D = isCoarseMobile && !this.parentElement?.classList.contains('salon-cat');
+    if (mobile2D) {
+      if (!this.sheet) {
+        try {
+          const sheet = await idleSheet(color);
+          if (sheet && !this.sheet) {
+            this.sheet = sheet;
+            this.duration = 1.5;
+            this.idleTime = this.phase * this.duration;
+            const frames = Math.ceil(this.duration * idleCell.fps);
+            this.cellWidth = sheet.naturalWidth / idleCell.columns;
+            this.cellHeight = sheet.naturalHeight / Math.ceil(frames / idleCell.columns);
+          }
+        } catch (error) { console.warn('Meow 2D sheet:', error); return; }
+      }
+      if (!this.isConnected) return;
+      warmFlightColor(color);
+      live.add(this);
+      if (!this.painted) this.advance(0);
+      wakeCats();
+      return;
+    }
     if (!this.asset) {
       try {
-        const [asset,sheet]=await Promise.all([loadCat(this.dataset.color),idleSheet(this.dataset.color)]);
+        const [asset,sheet]=await Promise.all([loadCat(color),idleSheet(color)]);
         if (!this.asset) {
           this.asset=asset;
           this.sheet=sheet;
@@ -259,10 +290,8 @@ class CafeCat extends HTMLElement {
     this.painted=true;
     if (!this.hasAttribute('data-ready')) this.dataset.ready='';
   }
-  paintFlightFast(mode, dt) {
-    const sheet=this.asset.flightSheet;
-    const anim=this.asset.data.findAnimation(mode) || this.asset.data.findAnimation('flyRight');
-    const dur=anim ? anim.duration : .6;
+  paintFlightFast(mode, dt, sheet) {
+    const dur=FLY_DURATION[this.dataset.color] ?? 1;
     const count=Math.ceil(dur*flightCell.fps);
     const rows=Math.ceil(count/flightCell.columns);
     const w=sheet.naturalWidth/flightCell.columns, h=sheet.naturalHeight/(2*rows);
@@ -294,11 +323,12 @@ class CafeCat extends HTMLElement {
   advance(dt) {
     const seat=this.parentElement;
     // Mobile gameplay fast-path: pure 2D pre-baked spritesheets (idle.webp + flight.webp)
-    // with zero live WebGL Spine readbacks or GC spikes. Home (.salon-cat) still uses live Spine.
+    // with zero live WebGL Spine readbacks, zero SkeletonJson parsing, and zero GC spikes.
     if (isCoarseMobile && this.sheet && !seat?.classList.contains('salon-cat')) {
       const mode=this.dataset.pose || 'idle';
-      if ((mode==='flyLeft' || mode==='flyRight') && this.asset?.flightSheet) {
-        this.paintFlightFast(mode,dt);
+      const fSheet=flightImages.get(this.dataset.color) || this.asset?.flightSheet;
+      if ((mode==='flyLeft' || mode==='flyRight') && fSheet) {
+        this.paintFlightFast(mode,dt,fSheet);
         return;
       }
       if (this.flightDirection) {

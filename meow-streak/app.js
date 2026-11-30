@@ -320,25 +320,30 @@ function triggerLossWarning(reason){
     }
   },900);
 }
+let deadEndCheckTimer = 0;
 function showStuckBoard(){
+  clearTimeout(deadEndCheckTimer);
   if(screen!=='game'||!moves||busy||occupiedByHarvest.size||winCommitted||isWin(state,level)||tutorial.active||autoRunning||document.querySelector('dialog[open]')||lossWarningActive)return;
   clearDeadEndNudge();
   if(!legalMoves(state).length){
     triggerLossWarning('stuck');
     return;
   }
-  if(!isDeadEnd(state,level,300))return;
-  // Owner 2026-11-27: loop-only board warns and pulses Undo/Add Rope while Undo is available;
-  // once no Undo is left, treat the board as dead (reason "loop") and go to the revive flow.
-  const undoLeft=history.length>0 && usesLeft(account,run,'undo')>0;
-  if(undoLeft){
-    const canRope=canAddRope(state,level);
-    $('#message').textContent=canRope?'No way to win from here. Try Undo or Add Rope.':'No way to win from here. Try Undo.';
-    $('#undo').classList.add('booster-nudge');
-    if(canRope)$('#add-rope').classList.add('booster-nudge');
-    return;
-  }
-  triggerLossWarning('loop');
+  // Defer loop-only BFS check until landing/rope animations finish so drop frames stay locked at 60 FPS.
+  const epoch = boardEpoch;
+  deadEndCheckTimer = setTimeout(() => {
+    if (epoch !== boardEpoch || screen !== 'game' || !moves || busy || drag || occupiedByHarvest.size || winCommitted || isWin(state, level) || tutorial.active || autoRunning || document.querySelector('dialog[open]') || lossWarningActive) return;
+    if (!isDeadEnd(state, level, 300)) return;
+    const undoLeft = history.length > 0 && usesLeft(account, run, 'undo') > 0;
+    if (undoLeft) {
+      const canRope = canAddRope(state, level);
+      $('#message').textContent = canRope ? 'No way to win from here. Try Undo or Add Rope.' : 'No way to win from here. Try Undo.';
+      $('#undo').classList.add('booster-nudge');
+      if (canRope) $('#add-rope').classList.add('booster-nudge');
+      return;
+    }
+    triggerLossWarning('loop');
+  }, 450);
 }
 function openReviveDialog(reason='stuck'){
   const retry=()=>openPanel('Try again?',hero('shop_heart','Start this level again.','Level '+(ix+1)),[
