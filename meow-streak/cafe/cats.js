@@ -27,9 +27,12 @@ function paintPendingPoses() {
   pendingPoses.length=0;
 }
 let paint, frame = 0, last = 0, serial = 0;
-let paintBackground=true, boardDragging=false;
+let paintBackground=true, boardDragging=false, harvestDepth=0;
 export function setBoardDragging(active) {
   boardDragging = !!active;
+}
+export function setBoardHarvesting(delta) {
+  harvestDepth = Math.max(0, harvestDepth + delta);
 }
 
 function idleSheet(color) {
@@ -263,9 +266,9 @@ class CafeCat extends HTMLElement {
   }
   advance(dt) {
     const seat=this.parentElement;
-    // On mobile touch devices, completely freeze stationary rope cats while dragging
-    // so 100% of frame budget goes to silky 60 FPS drag & drop (no WebGL/2D uploads).
-    if (isCoarseMobile && boardDragging && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {
+    // On mobile touch devices, completely freeze stationary rope cats while dragging or harvesting
+    // so 100% of frame budget goes to silky 60 FPS drag & jump-into-bed (no WebGL/2D uploads).
+    if (isCoarseMobile && (boardDragging || harvestDepth > 0) && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {
       return;
     }
     let mode=this.dataset.pose || (seat?.classList.contains('selected')?'select':'idle');
@@ -308,7 +311,7 @@ class CafeCat extends HTMLElement {
       this.mode=mode;
     }
     if (this.actor) {
-      const resting=mode==='idle4' && (seat?.id==='quota' || seat?.classList.contains('salon-cat') || this.napTime>0);
+      const resting=mode==='idle4' && (seat?.id==='quota' || seat?.classList.contains('salon-cat') || seat?.classList.contains('cafe-litter') || this.napTime>0);
       if (resting) {
         this.sleepElapsed=(this.sleepElapsed??0)+dt;
         if (this.sleepElapsed<1/18 && this.painted && this.recline===1 && this.actor.clock>.34) return;
@@ -322,7 +325,8 @@ class CafeCat extends HTMLElement {
         this.actor.clock+=dt;
       } else this.actor.update(resting ? dt*this.tempo : dt);
       const track=this.actor.state.getCurrent(0);
-      if ((mode==='flyLeft' || mode==='flyRight') && this.actor.mode===mode && this.asset.flightSheet && seat?.parentElement===document.body) {
+      if ((mode==='flyLeft' || mode==='flyRight') && this.actor.mode===mode && this.asset.flightSheet &&
+        (seat?.parentElement===document.body || seat?.classList.contains('cafe-litter') || this.classList.contains('sill-hopping'))) {
         this.paintFlight(mode,track,dt);
         return;
       }

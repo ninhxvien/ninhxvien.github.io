@@ -195,6 +195,8 @@ export async function jumpIntoBed(beat, onSeat, onDepart, alive) {
   const rigSize=parseFloat(getComputedStyle(column).getPropertyValue('--toy-size'));
   const starts=beat.rigs?.map(cat=>cat && column.contains(cat) ? cat.getBoundingClientRect() : null);
   let representative;
+  const catsMod = customElements.get('cafe-cat') ? await import('./cats.js').catch(()=>null) : null;
+  catsMod?.setBoardHarvesting?.(1);
   try {
     const jumps=[];
     for (let i=0;i<q;i++) {
@@ -218,8 +220,7 @@ export async function jumpIntoBed(beat, onSeat, onDepart, alive) {
         onTouch:()=>{
           if(!alive())return;
           column.classList.remove('cushion-bounce');
-          void column.offsetWidth;
-          column.classList.add('cushion-bounce');
+          requestAnimationFrame(()=>{if(alive()&&column.isConnected)column.classList.add('cushion-bounce');});
           onSeat(i);
         }
       }).then(()=>{cat.dataset.pose=bedPose;}));
@@ -228,6 +229,7 @@ export async function jumpIntoBed(beat, onSeat, onDepart, alive) {
     await new Promise(resolve=>setTimeout(resolve,460));
     if(alive()) await onDepart(representative);
   } finally {
+    catsMod?.setBoardHarvesting?.(-1);
     group.remove();
     lip.remove();
     column.classList.remove('cafe-gather');
