@@ -5,7 +5,7 @@ const live = new Set(), sheets = new Map(), flightImages = new Map();
 const FLY_DURATION = {red:1,blue:1.3333,yellow:1.3333,black:1,pink:1,orange:1,lightblue:1,green:1.3333,purple:1,brown:1.3333};
 const ropeNappers = new Set();
 const isCoarseMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const IDLE_STRIDE = isCoarseMobile ? 3 : 1; // 20 FPS idle texture updates on mobile (67% fewer GPU uploads)
+const IDLE_STRIDE = isCoarseMobile ? 2 : 1; // 30 FPS smooth idle on mobile (50% fewer GPU uploads than 60 FPS)
 // Composite up to four Spine poses before copying any tile out of WebGL.
 const poseBatchSize=4, pendingPoses=[];
 let collectingPoses=false;
@@ -336,11 +336,8 @@ class CafeCat extends HTMLElement {
         this.flightFrame=-1;
         delete this.dataset.flightSheet;
       }
-      if ((boardDragging || harvestDepth > 0) && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {
-        return;
-      }
       this.idleTime=(this.idleTime+dt*this.tempo)%this.duration;
-      if (paintBackground || this.cell<0 || !seat?.classList.contains('cat-seat')) this.paintIdle();
+      if (this.cell<0 || !seat?.classList.contains('cat-seat') || paintBackground || isCoarseMobile) this.paintIdle();
       if (!this.painted) {this.dataset.ready='';this.painted=true;}
       return;
     }

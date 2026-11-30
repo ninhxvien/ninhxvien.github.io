@@ -63,14 +63,14 @@ export function createRopeMotion(board){
       for(const other of board.children){
         if(other!==col && Math.abs(other.offsetLeft-col.offsetLeft)<1.3*col.offsetWidth)impulse(+other.dataset.column,kick*.22,0);
       }
-      for(const [j,img] of [...col.querySelectorAll('.flower img')].entries()){
-        const distance=Math.abs(j-first), affects=j>=first-1&&j<first+count&&!img.src.includes('bonus_bear_coin');
+      for(const [j,el] of [...col.querySelectorAll('.flower img, .flower cafe-cat')].entries()){
+        const distance=Math.abs(j-first), affects=j>=first-1&&j<first+count&&!(el.src&&el.src.includes('bonus_bear_coin'));
         const frames=Array.from({length:41},(_,i)=>{
           const {angle,squash}=landingWave(i/40,distance,n,side,j<first,power);
           const q=affects?squash:0;
           return {transform:'rotate('+(-angle)+'deg) scale('+(1+q)+','+(1-q)+')'};
         });
-        img.animate(frames,{duration:1000});
+        el.animate(frames,{duration:1000});
       }
     }
   };

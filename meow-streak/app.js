@@ -928,13 +928,16 @@ function startDrag(d) {
   });
   previewDrop(d);
   let last = performance.now();
+  const dragStartedAt = last;
   function step(now) {
     if (drag !== d) return;
     const dt = Math.max(0, Math.min(.04, (now - last) / 1000));
     last = now;
     if (d.previewDirty) {previewDrop(d);d.previewDirty=false;}
     const ghosts = d.ghosts;
-    advanceDragChain(ghosts,d.dx,d.dy-(d.touchLift||0),d.gap,dt);
+    const liftProgress = Math.min(1, (now - dragStartedAt) / 90);
+    const easedLift = (d.touchLift || 0) * (1 - (1 - liftProgress) * (1 - liftProgress));
+    advanceDragChain(ghosts,d.dx,d.dy-easedLift,d.gap,dt);
     const rotationBlend = 1 - Math.exp(-12 * dt);
     const swayTime = now / 1000 * 2.1;
     const sway = i => d.gap * .02 * i / Math.max(1, ghosts.length - 1) * Math.sin(swayTime + i * 1.1);
