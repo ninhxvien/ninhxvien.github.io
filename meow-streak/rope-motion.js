@@ -65,12 +65,12 @@ export function createRopeMotion(board){
       }
       for(const [j,el] of [...col.querySelectorAll('.flower img, .flower cafe-cat')].entries()){
         const distance=Math.abs(j-first), affects=j>=first-1&&j<first+count&&!(el.src&&el.src.includes('bonus_bear_coin'));
-        const frames=Array.from({length:41},(_,i)=>{
-          const {angle,squash}=landingWave(i/40,distance,n,side,j<first,power);
+        const frames=Array.from({length:15},(_,i)=>{
+          const {angle,squash}=landingWave(i/14,distance,n,side,j<first,power);
           const q=affects?squash:0;
           return {transform:'rotate('+(-angle)+'deg) scale('+(1+q)+','+(1-q)+')'};
         });
-        el.animate(frames,{duration:1000});
+        el.animate(frames,{duration:900,easing:'ease-out'});
       }
     }
   };

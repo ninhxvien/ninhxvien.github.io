@@ -1,10 +1,13 @@
-import {loadCat,createActor} from './meow-spine.js';
+import {loadCat,getCachedCat,createActor} from './meow-spine.js';
 import {createPoseSurface,frameWidth,frameHeight,footLine,idleCell,flightCell} from './mesh.js';
 
-const live = new Set(), sheets = new Map();
+const live = new Set(), sheets = new Map(), resolvedSheets = new Map();
 const ropeNappers = new Set();
 const isCoarseMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const IDLE_STRIDE = 1; // Full 60 FPS idle animation parity with PC
+// On mobile, rasterize sprite/Spine frames at 30 FPS while all movement, drag, hop,
+// rope-swing, and squash-stretch transforms run at locked 60 FPS on the GPU compositor.
+const IDLE_STRIDE = isCoarseMobile ? 2 : 1;
+let mobilePoseParity = 0;
 // Composite up to four Spine poses before copying any tile out of WebGL.
 const poseBatchSize=4, pendingPoses=[];
 let collectingPoses=false;
@@ -39,9 +42,30 @@ function idleSheet(color) {
   if (!sheets.has(color)) {
     const image = new Image();
     image.src = new URL('./cats/'+color+'/idle.webp',import.meta.url);
-    sheets.set(color,image.decode().then(()=>image,()=>null));
+    sheets.set(color,image.decode().then(()=>{resolvedSheets.set(color,image);return image;},()=>null));
   }
   return sheets.get(color);
+}
+
+// Background-warm upcoming cat colors from queued ropes so newly spawned ropes
+// paint frame 0 synchronously with zero blank flash or mid-slide JSON parse hitch.
+export function preloadCatColors(colors) {
+  const queue = [...new Set(colors)].filter(c => c && c !== 'park' && (!getCachedCat(c) || !resolvedSheets.has(c)));
+  if (!queue.length) return;
+  let idx = 0;
+  function next() {
+    if (idx >= queue.length) return;
+    const color = queue[idx++];
+    Promise.all([loadCat(color).catch(()=>null), idleSheet(color)]).then(([asset]) => {
+      if (asset) warmFlightSheet(asset);
+      if (idx < queue.length) setTimeout(schedule, 20);
+    });
+  }
+  function schedule() {
+    if ('requestIdleCallback' in window) requestIdleCallback(next, {timeout: 250});
+    else setTimeout(next, 20);
+  }
+  schedule();
 }
 
 // Optional flight art starts after the idle rig is visible. A missing sheet
@@ -100,6 +124,7 @@ function tick(now) {
   }
   const dt=last ? Math.min((now-last)/1000,.06) : 0;
   last=now;
+  mobilePoseParity ^= 1;
   if (document.body.classList.contains('meow-cafe')) cueSillMotion(dt);
   // While a group is actively dragged on mobile, pause quiet rope idle repaints completely
   // so 100% of frame budget goes to silky-smooth drag motion.
@@ -130,27 +155,41 @@ class CafeCat extends HTMLElement {
     this.mode='idle';
     this.cell=-1;
   }
-  async connectedCallback() {
+  attachLoaded(asset, sheet) {
+    if (this.asset) return;
+    this.asset = asset;
+    this.sheet = sheet;
+    this.duration = asset.data.findAnimation('idle1').duration;
+    this.idleTime = this.phase * this.duration;
+    if (sheet) {
+      const frames = Math.ceil(this.duration * idleCell.fps);
+      this.cellWidth = sheet.naturalWidth / idleCell.columns;
+      this.cellHeight = sheet.naturalHeight / Math.ceil(frames / idleCell.columns);
+    }
+  }
+  connectedCallback() {
     const color = this.dataset.color;
+    // Fast synchronous attach when cat asset & idle sheet are already cached:
+    // newly spawned ropes paint frame 0 before the very first slide-in frame!
     if (!this.asset) {
-      try {
-        const [asset,sheet]=await Promise.all([loadCat(color),idleSheet(color)]);
-        if (!this.asset) {
-          this.asset=asset;
-          this.sheet=sheet;
-          this.duration=asset.data.findAnimation('idle1').duration;
-          this.idleTime=this.phase*this.duration;
-          if (sheet) {
-            const frames=Math.ceil(this.duration*idleCell.fps);
-            this.cellWidth=sheet.naturalWidth/idleCell.columns;
-            this.cellHeight=sheet.naturalHeight/Math.ceil(frames/idleCell.columns);
-          }
-        }
-      } catch (error) {console.warn('Meow rig:',error);return;}
+      const cachedAsset = getCachedCat(color);
+      const cachedSheet = resolvedSheets.get(color);
+      if (cachedAsset && cachedSheet) {
+        this.attachLoaded(cachedAsset, cachedSheet);
+      } else {
+        Promise.all([loadCat(color), idleSheet(color)]).then(([asset, sheet]) => {
+          this.attachLoaded(asset, sheet);
+          if (!this.isConnected) return;
+          live.add(this);
+          if (!this.painted) this.advance(0);
+          if (document.body.classList.contains('meow-cafe')) warmFlightSheet(this.asset);
+          wakeCats();
+        }, error => { console.warn('Meow rig:', error); });
+        return;
+      }
     }
     if (!this.isConnected) return;
     live.add(this);
-    // A single move may reparent twice before paint. Resolve the final seat on the next tick.
     if (!this.painted) this.advance(0);
     if (document.body.classList.contains('meow-cafe')) warmFlightSheet(this.asset);
     wakeCats();
@@ -224,9 +263,11 @@ class CafeCat extends HTMLElement {
       const old=this.ctx.canvas;
       if (this.painted) {
         this.flightFrom ??=document.createElement('canvas');
-        this.flightFrom.width=old.width;
-        this.flightFrom.height=old.height;
-        this.flightFrom.getContext('2d').drawImage(old,0,0);
+        if (this.flightFrom.width!==old.width) this.flightFrom.width=old.width;
+        if (this.flightFrom.height!==old.height) this.flightFrom.height=old.height;
+        const fctx=this.flightFrom.getContext('2d');
+        fctx.clearRect(0,0,old.width,old.height);
+        fctx.drawImage(old,0,0);
         this.fromTop=this.idleSurface?idleCell.y+idleCell.height-old.height:frameHeight-old.height;
       }
       this.flightAge=this.painted?0:.13;
@@ -353,6 +394,11 @@ class CafeCat extends HTMLElement {
         bone.a*=.95; bone.b*=.95; bone.c*=.95; bone.d*=.95;
       }
       this.sizeSurface(false);
+      // On mobile, pace live WebGL Spine readbacks to 30 FPS (every 2nd tick) so GPU pipeline
+      // stays well under 16.7ms while preserving 100% of select/land/nap Spine animations.
+      if (isCoarseMobile && this.painted && !seat?.classList.contains('salon-cat') && mobilePoseParity) {
+        return;
+      }
       this.poseDt=dt;
       pendingPoses.push(this);
       if (!collectingPoses) paintPendingPoses();

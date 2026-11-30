@@ -56,7 +56,7 @@ export function hopToPerches(flights) {
     const rig=flight.sprite.rig;
     const keepFacing=Math.abs(dx)<start.width*.12 && rig?.dataset.pose?.startsWith('fly');
     const facing=keepFacing?rig.dataset.pose:(dx<0?'flyLeft':'flyRight');
-    hops.push({...flight,rig,facing,lift,launched:false,landing:false});
+    hops.push({...flight,rig,facing,lift,destination:target,launched:false,landing:false});
   }
   if (!hops.length) return Promise.resolve();
   const carried=Boolean(hops[0].start.sprite);
@@ -68,14 +68,21 @@ export function hopToPerches(flights) {
     hop.delay=carried?0:stagger;
     hop.duration=duration+(carried?stagger*.55:0);
   }
-  let previous=performance.now(),elapsed=0;
+  let previous=performance.now(),elapsed=0,layoutDirty=false;
+  const onResize=()=>{layoutDirty=true;};
+  window.addEventListener('resize',onResize,{passive:true});
   return new Promise(resolve=>{
     function frame(now) {
       if (!document.hidden) elapsed+=Math.min(48,Math.max(0,now-previous));
       previous=now;
       let moving=false;
-      // Finish all layout reads before painting. The target follows resize and rope sway.
-      for (const hop of hops) hop.destination=hop.sprite.released?null:hop.target();
+      // Only re-read DOM rects on resize; avoids per-frame forced layout during 60 FPS hops.
+      if (layoutDirty) {
+        layoutDirty=false;
+        for (const hop of hops) hop.destination=hop.sprite.released?null:hop.target();
+      } else {
+        for (const hop of hops) if (hop.sprite.released) hop.destination=null;
+      }
       for (const hop of hops) {
         if (!hop.destination) {hop.sprite.dispose();continue;}
         const age=elapsed-hop.delay;
@@ -91,7 +98,8 @@ export function hopToPerches(flights) {
         paintMovingFlower(hop.sprite,samplePerchHop(hop.start,hop.destination,age/hop.duration,hop.duration,hop.lift,hop.next));
         if (age<hop.duration) moving=true;
       }
-      if (moving) requestAnimationFrame(frame);else resolve();
+      if (moving) requestAnimationFrame(frame);
+      else {window.removeEventListener('resize',onResize);resolve();}
     }
     requestAnimationFrame(frame);
   });
@@ -216,7 +224,7 @@ export async function jumpIntoBed(beat, onSeat, onDepart, alive) {
       const startY=start ? start.bottom-lane.top : ropeTop+(i+.792)*step;
       jumps.push(collectHop(cat,{
         dx:(startX-seat.x*lane.width/100)/rigSize,dy:(startY-seat.y*lane.height/100)/rigSize,
-        fromScale:1,toScale:scale,minScale:minBasketScale,delay:i*110,anchor,
+        fromScale:1,toScale:scale,minScale:minBasketScale,delay:i*92,anchor,
         onTouch:()=>{
           if(!alive())return;
           column.classList.remove('cushion-bounce');
@@ -226,7 +234,7 @@ export async function jumpIntoBed(beat, onSeat, onDepart, alive) {
       }).then(()=>{cat.dataset.pose=bedPose;}));
     }
     await Promise.all(jumps);
-    await new Promise(resolve=>setTimeout(resolve,460));
+    await new Promise(resolve=>setTimeout(resolve,360));
     if(alive()) await onDepart(representative);
   } finally {
     catsMod?.setBoardHarvesting?.(-1);

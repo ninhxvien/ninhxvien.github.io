@@ -1233,6 +1233,21 @@ function load(saved = null) {
   }
   const assetsReady = waitForLevelAssets($('#board'), $('#quota'));
   activeLevelLoadPromise = assetsReady;
+  const warmUpcoming = () => {
+    const incomingColors = new Set();
+    for (const inc of (level.incoming || [])) {
+      if (inc.slot === 'jar' && inc.jar >= 0) incomingColors.add(cafeColor(inc.jar));
+      for (const bead of (inc.beads || [])) incomingColors.add(cafeColor(trueType(bead)));
+    }
+    if (!incomingColors.size) return;
+    import('./cafe/cats.js').then(m => m.preloadCatColors?.([...incomingColors])).catch(() => {});
+    for (const color of incomingColors) {
+      if (color === 'park') continue;
+      preloadImageUrl(new URL('./cafe/art/perches/' + color + '.webp', import.meta.url).href);
+      const bed = color === 'red' ? './cafe/art/scarlet-bed.webp' : './cafe/art/beds/' + color + '.webp';
+      preloadImageUrl(new URL(bed, import.meta.url).href);
+    }
+  };
   if (useLoader) {
     assetsReady.then(() => {
       if (runTag !== loadTag || screen !== 'game') return;
@@ -1243,6 +1258,7 @@ function load(saved = null) {
         setBusy(false);
         resumeClock();
         playBoardIntro();
+        warmUpcoming();
         if (!debugBypass) showLesson();
       }, remain);
     });
@@ -1252,6 +1268,7 @@ function load(saved = null) {
     assetsReady.then(() => {
       if (runTag !== loadTag || screen !== 'game') return;
       playBoardIntro();
+      warmUpcoming();
       if (!debugBypass) showLesson();
     });
   }
@@ -1735,19 +1752,36 @@ function renderInner(msg, {quota = true, collections = []} = {}) {
   const shifts = columns.flatMap(column => {
     const i = +column.dataset.column;
     const old = oldRects.get(i);
-    if (!old) return [];
     const next = column.getBoundingClientRect();
-    const fromX = collected.has(i) ? boardEdge + next.width * .2 : old.left;
-    const dx = fromX - next.left, dy = old.top - next.top;
-    if (Math.hypot(dx, dy) < 1) return [];
-    const delay = collections.length ? Math.min(90, Math.min(...collections.map(beat =>
-      Math.abs(beat.potRect.left + beat.potRect.width / 2 - (old.left + old.width / 2)))) / Math.max(1, old.width) * 26) : 0;
-    return [{column, dx, dy, delay}];
+    const isFreshSpawn = collected.has(i) || (!old && oldNodes.size > 0);
+    if (!old && !isFreshSpawn) return [];
+    const fromX = isFreshSpawn ? boardEdge + next.width * .28 : old.left;
+    const dx = fromX - next.left, dy = old ? old.top - next.top : 0;
+    if (!isFreshSpawn && Math.hypot(dx, dy) < 1) return [];
+    const delay = isFreshSpawn ? 35 : (collections.length && old ? Math.min(80, Math.min(...collections.map(beat =>
+      Math.abs(beat.potRect.left + beat.potRect.width / 2 - (old.left + old.width / 2)))) / Math.max(1, old.width) * 24) : 0);
+    return [{column, dx, dy, delay, isFreshSpawn}];
   });
-  for (const {column, dx, dy, delay} of shifts) {
-    column.animate([{transform: `translate(${dx}px, ${dy}px)`}, {transform: 'translate(0, 0)'}],
-      {id:'lane-shift', duration: 320, delay, fill: 'backwards', easing: 'cubic-bezier(.215,.61,.355,1)'});
+  let spawnedRope = false;
+  for (const {column, dx, dy, delay, isFreshSpawn} of shifts) {
+    column.style.willChange = isFreshSpawn ? 'transform, opacity' : 'transform';
+    const anim = isFreshSpawn
+      ? column.animate([
+          {transform: `translate(${dx}px, ${dy}px) rotate(2.4deg)`, opacity: 0},
+          {transform: `translate(${dx * .42}px, ${dy * .42}px) rotate(1.1deg)`, opacity: 1, offset: .32},
+          {transform: 'translate(-3px, 0) rotate(-.65deg)', opacity: 1, offset: .80},
+          {transform: 'translate(0, 0) rotate(0deg)', opacity: 1}
+        ], {id:'lane-shift', duration: 420, delay, fill: 'backwards', easing: 'cubic-bezier(.22,1,.36,1)'})
+      : column.animate([
+          {transform: `translate(${dx}px, ${dy}px)`},
+          {transform: 'translate(0, 0)'}
+        ], {id:'lane-shift', duration: 360, delay, fill: 'backwards', easing: 'cubic-bezier(.22,1,.36,1)'});
+    if (isFreshSpawn) spawnedRope = true;
+    const clearWillChange = () => { column.style.willChange = ''; };
+    anim.addEventListener('finish', clearWillChange, {once: true});
+    anim.addEventListener('cancel', clearWillChange, {once: true});
   }
+  if (spawnedRope && screen === 'game') sound('sfx_rope_chain_appear', 1.05, .42);
   const row = currentRow();
   if(debugBypass)$('#info').textContent = `Level ${row.level_id} · Capacity ${level.capacity}\nGoal: ${level.groups_total} collections · ${row.raw.incoming.length} queued ropes\n${legalMoves(state).length} legal moves`;
   updateSelection();

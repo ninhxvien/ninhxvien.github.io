@@ -7,10 +7,14 @@ export const CAT_ID_MAP={0:'blue',1:'blue',2:'red',3:'purple',4:'pink',5:'green'
 export const ANIMATIONS={idle:'idle1',select:'active',flyRight:'fly 右',flyLeft:'fly 左',drag:'fly 右',land:'landing',unselect:'landing',cancel:'landing',complete:'集齐动画',completeIdle:'集齐动画_待机',petHop:'集齐动画',nuzzleRight:'向右蹭',nuzzleLeft:'向左蹭',lookRight:'向右上方看',lookLeft:'向左上方看',rest:'idle1'};
 const SELECT_START=.055,LAND_START=.15,REST_TINT=.8,TINT_SECONDS=.3;
 const aliases={cyan:'lightblue',lightBlue:'lightblue',darkblue:'blue',darkBlue:'blue',tan:'siamese'};
-const cache=new Map();
+const cache=new Map(), resolvedCache=new Map();
 const base=()=>new URL('./cats/',import.meta.url);
 async function read(url,type){const r=await fetch(url);if(!r.ok)throw Error(`Cat asset ${r.status}: ${url}`);return r[type]();}
 async function bitmap(url){const img=new Image();img.decoding='async';img.src=url;await img.decode();return img;}
+export function getCachedCat(colorName){
+ const name=CAT_ID_MAP[colorName]||aliases[colorName]||colorName;
+ return resolvedCache.get(name)||null;
+}
 export async function loadCat(colorName){
  const name=CAT_ID_MAP[colorName]||aliases[colorName]||colorName;
  if(!CAT_COLORS.includes(name))throw Error(`Unknown cat: ${name}`);
@@ -21,7 +25,7 @@ export async function loadCat(colorName){
   const texture=new spine.canvas.CanvasTexture(image),atlas=new spine.TextureAtlas(atlasText,()=>texture);
   const data=new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas)).readSkeletonData(json);
   const asset={name,data,atlas,image,textureURL,animations:data.animations.map(a=>a.name),version:json.skeleton.spine};
-  const actor=new MeowActor(asset);asset.bounds=measure(actor);return asset;
+  const actor=new MeowActor(asset);asset.bounds=measure(actor);resolvedCache.set(name,asset);return asset;
  })();cache.set(name,promise);try{return await promise}catch(e){cache.delete(name);throw e}
 }
 export function createActor(asset,options={}){return new MeowActor(asset,options);}
