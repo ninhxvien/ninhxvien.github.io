@@ -758,8 +758,9 @@ function clearDropAlert() {
   showDropAlert();
 }
 
-function dropTarget(head, pointer, src, j, ghost = null, stackMid = null) {
-  const nodes = [...$('#board').querySelectorAll('.column')];
+function captureDropGeometry(src, j) {
+  const board = $('#board');
+  const nodes = [...board.querySelectorAll('.column')];
   const twoRows = nodes.length > 1 && nodes.some(n => n.offsetTop !== nodes[0].offsetTop);
   const geometry = nodes.map(node => {
     const box = node.getBoundingClientRect();
@@ -776,8 +777,13 @@ function dropTarget(head, pointer, src, j, ghost = null, stackMid = null) {
     const row = geometry.filter(other => other !== column && other.row === column.row);
     if (row.length) column.width = Math.min(...row.map(other => Math.abs(other.x - column.x)));
   }
-  const pick=point=>point ? resolveDropTarget({...point,source:src,columns:geometry,
-    slack:70*Math.min($('#board').clientWidth,578)/578,twoRows}) : -1;
+  return {geometry, twoRows, slack: 70 * Math.min(board.clientWidth, 578) / 578, bornKey: state.born.join(',')};
+}
+
+function dropTarget(head, pointer, src, j, ghost = null, stackMid = null, cached = null) {
+  const {geometry, twoRows, slack} = cached && cached.bornKey === state.born.join(',')
+    ? cached : captureDropGeometry(src, j);
+  const pick=point=>point ? resolveDropTarget({...point,source:src,columns:geometry,slack,twoRows}) : -1;
   const target=pick(head);
   if (target>=0 && canDrop(src,j,target)) return target;
   const touched=pick(pointer);
@@ -854,7 +860,10 @@ function previewDrop(d) {
   const pointer={x:d.x+d.dx,y:d.y+d.dy};
   const lifted={x:pointer.x,y:pointer.y-(d.touchLift||0)};
   const {ghost, mid} = stackPoints(d);
-  const dst=dropTarget(headFromGrip(lifted,d.grip),pointer,d.i,d.j,ghost,mid);
+  if (!d.dropGeom || d.dropGeom.bornKey !== state.born.join(',')) {
+    d.dropGeom = captureDropGeometry(d.i, d.j);
+  }
+  const dst=dropTarget(headFromGrip(lifted,d.grip),pointer,d.i,d.j,ghost,mid,d.dropGeom);
   const node=dst>=0 && dst!==d.i ? $('#board [data-column="'+dst+'"]') : null;
   if (d.hoverColumn!==node) {
     d.hoverColumn?.classList.remove('drag-valid','drag-invalid');

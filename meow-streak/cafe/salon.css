@@ -138,6 +138,10 @@ body.cafe-home #flow-screen:not(.result-sheet) {font:800 calc(22 * var(--u))/1.1
   display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 3px 4px #4a30194d);pointer-events:none;
 }
+@media (pointer:coarse) {
+  .salon-cat img,.salon-cat cafe-cat,.salon-host img,.salon-host cafe-cat {filter:none}
+  .salon-logo {filter:none}
+}
 .salon-cat:has(cafe-cat[data-ready]) > img,.salon-host:has(cafe-cat[data-ready]) > img {visibility:hidden}
 /* Pet-me request speech bubble, floating pet icons, and +gold reward pop */
 .cat-pet-bubble {

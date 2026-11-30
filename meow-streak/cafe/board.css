@@ -46,12 +46,7 @@ body.meow-cafe {
     drop-shadow(calc(var(--paper-width) * -.0015) calc(var(--paper-width) * -.002) .45px #fff0d5d9)
     drop-shadow(calc(var(--paper-width) * .0015) calc(var(--paper-width) * .0023) .65px #4f362a94);
 }
-/* Idle sheets already contain the fine edge light. On touch devices drop container
-   filter:drop-shadow passes so 60fps dragging never triggers GPU offscreen compositing. */
-@media (pointer:coarse) {
-  .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {filter:brightness(1.035)}
-  .meow-cafe #board,.meow-cafe #quota,.meow-cafe > .flower {filter:none}
-}
+/* Idle sheets already contain the fine edge light. */
 .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(baked-idle) {filter:none}
 .meow-cafe #quota .sill-hopping {z-index:2!important}
 .meow-cafe #quota cafe-cat[data-ready] {background-image:none!important}
@@ -87,13 +82,18 @@ body.meow-cafe {
 .meow-cafe #board .flower > img,.meow-cafe > .flower > img {
   height:auto;aspect-ratio:1;object-position:center bottom;
 }
-/* Cast the combined silhouette behind the entire row. Cats, braids and wicker
-   then occlude the projection wherever they overlap. */
+/* Cast the combined silhouette behind the entire row on desktop.
+   On touch/Android (pointer:coarse), skip container filter:drop-shadow completely so
+   the GPU never offscreen-composites & blurs 30 animated canvases at 60 FPS! */
 .meow-cafe #board,.meow-cafe #quota,.meow-cafe > .flower {
   filter:var(--wall-shadow);
 }
+@media (pointer:coarse) {
+  .meow-cafe #board,.meow-cafe #quota,.meow-cafe > .flower {filter:none!important}
+  .meow-cafe :is(#board,#quota,.flower) cafe-cat::part(art) {filter:none!important}
+}
 .meow-cafe .flower img {filter:none}
-.meow-cafe #board .flower.selected cafe-cat {filter:drop-shadow(0 0 3px #ffb91d) brightness(1.08)}
+.meow-cafe #board .flower.selected cafe-cat {transform:scale(1.06)}
 .meow-cafe #board .column.target .rope {outline:2px dashed #5b885b;border-radius:12px;background-color:#cde9b728}
 .meow-cafe #board .column.tutorial-dest {box-shadow:none}
 .meow-cafe #board .column.tutorial-dest .rope {outline:none;background:transparent}
@@ -104,15 +104,25 @@ body.meow-cafe {
   animation:cafe-guide-dest 1.15s ease-in-out infinite;
 }
 @keyframes cafe-guide-dest {
-  0%,100% {opacity:.72;box-shadow:0 0 0 0 #42c26b44}
-  50% {opacity:1;box-shadow:0 0 14px 2px #42c26b88}
+  0%,100% {opacity:.72}
+  50% {opacity:1}
+}
+/* Compositor-only glow + scale pulse (zero per-frame filter:drop-shadow re-rasterization on Android!) */
+.meow-cafe #board .flower.tutorial-source::after {
+  content:'';position:absolute;inset:-8%;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,220,96,.68) 0%,rgba(255,185,29,.28) 52%,transparent 74%);
+  animation:cafe-guide-glow 1s ease-in-out infinite;
 }
 .meow-cafe #board .flower.tutorial-source cafe-cat {
   animation:cafe-guide-src 1s ease-in-out infinite;
 }
+@keyframes cafe-guide-glow {
+  0%,100% {opacity:.55;transform:scale(.94)}
+  50% {opacity:1;transform:scale(1.12)}
+}
 @keyframes cafe-guide-src {
-  0%,100% {filter:drop-shadow(0 0 4px #ffd454) brightness(1.06)}
-  50% {filter:drop-shadow(0 0 10px #ffb91d) brightness(1.16)}
+  0%,100% {transform:scale(1)}
+  50% {transform:scale(1.07)}
 }
 .meow-cafe #board .column.drag-valid {--drop-fill:#79b97e57;--drop-edge:#579862a3}
 .meow-cafe #board .column.drag-invalid {--drop-fill:#e88d8354;--drop-edge:#be736db3}

@@ -85,7 +85,8 @@ export function createCafeVfx() {
     if (!canvas || !ctx) return;
     w = window.innerWidth;
     h = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxDpr = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 1 : 2;
+    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

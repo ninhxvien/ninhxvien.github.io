@@ -3,6 +3,8 @@ import {createPoseSurface,frameWidth,frameHeight,footLine,idleCell,flightCell} f
 
 const live = new Set(), sheets = new Map();
 const ropeNappers = new Set();
+const isCoarseMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const IDLE_STRIDE = isCoarseMobile ? 3 : 1; // 20 FPS idle texture updates on mobile (67% fewer GPU uploads)
 // Composite up to four Spine poses before copying any tile out of WebGL.
 const poseBatchSize=4, pendingPoses=[];
 let collectingPoses=false;
@@ -171,7 +173,7 @@ class CafeCat extends HTMLElement {
     } else {
       this.ropeWait-=dt;
       if (this.ropeWait<=0) {
-        if (ropeNappers.size<2 && !seat.closest('.locked,.cafe-gather')) {
+        if (ropeNappers.size<(isCoarseMobile?1:2) && !boardDragging && !seat.closest('.locked,.cafe-gather')) {
           this.napTime=4+3*Math.random();
           ropeNappers.add(this);
           this.setAttribute('data-dozing','');
@@ -198,7 +200,8 @@ class CafeCat extends HTMLElement {
   paintIdle() {
     const {columns,fps}=idleCell;
     const count=Math.ceil(this.duration*fps);
-    const cell=Math.floor(this.idleTime/this.duration*count)%count;
+    const raw=Math.floor(this.idleTime/this.duration*count)%count;
+    const cell=IDLE_STRIDE>1 ? Math.floor(raw/IDLE_STRIDE)*IDLE_STRIDE : raw;
     if (this.cell===cell) return;
     this.cell=cell;
     this.sizeSurface(true);
@@ -260,6 +263,11 @@ class CafeCat extends HTMLElement {
   }
   advance(dt) {
     const seat=this.parentElement;
+    // On mobile touch devices, completely freeze stationary rope cats while dragging
+    // so 100% of frame budget goes to silky 60 FPS drag & drop (no WebGL/2D uploads).
+    if (isCoarseMobile && boardDragging && this.painted && seat?.classList.contains('cat-seat') && !seat.classList.contains('selected')) {
+      return;
+    }
     let mode=this.dataset.pose || (seat?.classList.contains('selected')?'select':'idle');
     if (!this.dataset.pose && mode==='idle' && seat?.classList.contains('cat-seat')) {
       mode=this.ropeIdle(dt,seat);
