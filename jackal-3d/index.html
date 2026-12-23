@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1218">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Jackal 3D: drive the jeep behind enemy lines, rescue the prisoners, bring down the bosses.">
+  <title>Jackal 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="./vendor/three.module.min.js">
+  <link rel="modulepreload" href="./vendor/three.core.min.js">
+</head>
+<body>
+  <main id="frame">
+    <canvas id="view" tabindex="0" aria-label="Game"></canvas>
+    <div id="boot">
+      <div class="logo-box">
+        <svg id="logo" viewBox="0 0 372 208" role="img" aria-label="Jackal 3D">
+          <defs>
+            <linearGradient id="logo-face" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffbe6"/><stop offset=".46" stop-color="#ffe08a"/>
+              <stop offset=".47" stop-color="#f0a92e"/><stop offset="1" stop-color="#c26a14"/>
+            </linearGradient>
+            <linearGradient id="logo-red" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ef4a45"/><stop offset=".5" stop-color="#cf2630"/>
+              <stop offset=".51" stop-color="#a81824"/><stop offset="1" stop-color="#7c0f1c"/>
+            </linearGradient>
+            <linearGradient id="logo-steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5b7384"/><stop offset="1" stop-color="#243340"/>
+            </linearGradient>
+            <g id="logo-word" fill-rule="evenodd">
+              <path d="M24 0H44V64L34 80H10L0 66V48H18V60H24Z"/>
+              <path d="M63 0H87L101 80H82L79.8 65H70.2L68 80H49ZM73.4 18H76.6L78.6 49H71.4Z"/>
+              <path d="M116 0H142L152 12V31H133V18H125V62H133V49H152V68L142 80H116L106 68V12Z"/>
+              <path d="M158 0H177V29L188 0H208L194 38L209 80H189L177 49V80H158Z"/>
+              <path d="M226 0H250L264 80H245L242.8 65H233.2L231 80H212ZM236.4 18H239.6L241.6 49H234.4Z"/>
+              <path d="M270 0H289V62H312V80H270Z"/>
+            </g>
+            <g id="logo-3d" fill-rule="evenodd">
+              <path d="M8 0H36L44 9V33L38 40L44 47V71L36 80H8L0 71V53H18V62H25V48H12V32H25V18H18V27H0V9Z"/>
+              <path d="M52 0H86L98 12V68L86 80H52ZM71 18V62H79V18Z"/>
+            </g>
+            <path id="logo-star" d="M0-15 4.4-5.3 15-4.2 7 3 9.3 13.4 0 8-9.3 13.4-7 3-15-4.2-4.4-5.3Z"/>
+          </defs>
+          <g transform="translate(37 12) skewX(-7)">
+            <g stroke="#0a0f14" stroke-width="17" stroke-linejoin="round" fill="#0a0f14">
+              <use href="#logo-word" y="11"/><use href="#logo-word"/>
+              <path d="M46 116H270V184H46Z"/>
+            </g>
+            <g stroke="#7a3d0c" stroke-width="3" fill="#7a3d0c">
+              <use href="#logo-word" y="11"/><use href="#logo-word" y="8"/><use href="#logo-word" y="4"/>
+            </g>
+            <use href="#logo-word" fill="url(#logo-face)" stroke="#fff3c4" stroke-width="1.2"/>
+            <path d="M46 120H270V184H46Z" fill="#4c0a14"/>
+            <path d="M46 114H270V177H46Z" fill="url(#logo-red)"/>
+            <path d="M46 114H270V118H46Z" fill="#ff8f7d"/>
+            <g fill="#0a0f14" opacity=".55">
+              <path d="M46 118H56L46 134ZM68 118H80L46 172V153ZM92 118H104L67 177H55ZM116 118H118L81 177H79Z"/>
+              <path d="M270 177H260L270 161ZM248 177H236L270 123V142ZM224 177H212L249 118H261ZM200 177H198L235 118H237Z"/>
+            </g>
+            <g transform="translate(114 108) scale(.9)">
+              <use href="#logo-3d" y="6" fill="#0a0f14" stroke="#0a0f14" stroke-width="13" stroke-linejoin="round"/>
+              <use href="#logo-3d" y="7" fill="#22303b"/>
+              <use href="#logo-3d" fill="#f7f1dc" stroke="#fff" stroke-width="1"/>
+            </g>
+            <use href="#logo-star" transform="translate(84 147) scale(1.05)" fill="#ffd35a" stroke="#0a0f14" stroke-width="5" paint-order="stroke" stroke-linejoin="round"/>
+            <use href="#logo-star" transform="translate(232 147) scale(1.05)" fill="#ffd35a" stroke="#0a0f14" stroke-width="5" paint-order="stroke" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="tread" role="progressbar" aria-label="Loading"><i></i></div>
+      <p id="boot-text">Starting the engine…</p>
+    </div>
+  </main>
+  <script>
+    // Until the game is up there is nobody else to tell the player that it cannot start.
+    for (const type of ['error', 'unhandledrejection']) addEventListener(type, () => {
+      const text = document.getElementById('boot-text');
+      if (!text || text.dataset.failed) return;
+      text.dataset.failed = '1';
+      text.textContent = 'The game could not start. Update your browser and try again.';
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'btn brass';
+      again.textContent = 'Reload';
+      again.onclick = () => location.reload();
+      text.after(again);
+    });
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
